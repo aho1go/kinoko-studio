@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Kinoko Studio のヘルプ「設定の保存（プリセット）」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kinoko Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="設定の保存（プリセット） · Kinoko Studio ヘルプ（ベータ版）">
+<meta property="og:description" content="Kinoko Studio のヘルプ「設定の保存（プリセット）」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:url" content="https://aho1go.github.io/kinoko-studio/beta/help/presets.html">
+<meta property="og:image" content="https://aho1go.github.io/kinoko-studio/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>設定の保存（プリセット） · Kinoko Studio ヘルプ（ベータ版）</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--text:#24211d;--muted:#6a655d;--edge:#dcd8cf;--link:#006569;
+ --accent:#795700;--kinoko:#805400;--studio:#755044;--code:#ebe7de}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--panel:#1a1b1f;--text:#f2f0ea;--muted:#b6b8be;--edge:#34363d;--link:#8ce1e2;
+ --accent:#fed452;--kinoko:#fed452;--studio:#f4e0d4;--code:#26282e}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:20px 16px 64px}a{color:var(--link)}
+.help-head{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;width:fit-content}
+.help-head img{width:44px;height:44px;border-radius:10px;flex:none}
+.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;line-height:1.15}
+.wordmark .k{color:var(--kinoko)}.wordmark .s{color:var(--studio)}
+.wordmark small{display:block;font-size:.74rem;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+nav{color:var(--muted);font-size:.9rem;margin:.9rem 0 1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--edge)}
+h1,h2,h3{line-height:1.35}h1{font-size:1.65rem;margin:.4em 0 .5em}
+h2{color:var(--accent);font-size:1.2rem;margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--edge)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:.94rem}
+th,td{border:1px solid var(--edge);padding:.35em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650}
+code{font:.92em ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:4px}
+pre{overflow:auto;padding:.8em;background:var(--code);border-radius:6px}pre code{padding:0;background:none}
+img{max-width:100%;height:auto}
+</style>
+<main>
+<a class="help-head" href="../"><img src="../../kinoko-icon.png" width="44" height="44" alt=""><span class="wordmark"><span class="k">Kinoko</span> <span class="s">Studio</span><small>ヘルプ（ベータ版）</small></span></a>
+<nav><a href="../">Kinoko Studio を開く</a>　・　ベータ版のヘルプです　・　<a href="../credits.html">ライセンスとクレジット</a></nav>
+<h1 id="top">設定の保存（プリセット）</h1>
+<p>「設定プリセット」で、今の設定を JSON ファイルに保存したり、読み込んだりできます。</p>
+<h2 id="factory-preset">Factory Preset</h2>
+<p><strong>Factory Preset</strong> で <strong>VCSL-Cym1（標準）</strong> か <strong>VCSL-Cym2（強打が明るめ）</strong> を選ぶと、内蔵の素材と既定の設定をまとめて適用します。今の設定は上書きされるので、必要なら先に保存してください。</p>
+<h2 id="save">保存する</h2>
+<p><strong>JSONを保存</strong> で、今の枠（A または B）の設定を JSON ファイルに保存します。保存されるのは、すべての項目の値と、使っている素材の参照（内蔵の素材か、読み込んだファイルの名前と識別用の値）です。</p>
+<p><strong>読み込んだ音声ファイルの中身は、JSON に入りません。</strong> 別のパソコンで開くときは、同じ音声ファイルも一緒に用意してください。</p>
+<h2 id="load">読み込む</h2>
+<p><strong>JSONを読み込む</strong> で、保存した JSON を開きます。</p>
+<ul><li>読み込んだファイルの素材が手元にない場合は、「プリセットの音声ファイル（WAV／AIFF）を読み込むか、素材を選び直してください。」と表示されます。同じ音声ファイルを <strong>単発の音声を追加</strong> で読み込むと、自動で元の選択に戻ります。</li><li>読み込んだあとに変えた項目は、印が付き、件数は「読み込んだ設定から変更 n件」と表示されます（<a href="basics.html#changed">基本の使い方</a>）。</li></ul>
+<h2 id="reset">初期値に戻す</h2>
+<p><strong>初期値に戻す</strong> で、すべての項目を工場既定値に戻し、素材を内蔵の標準（VCSL-Cym1）に戻します。</p>
+<h2 id="old">古い JSON について</h2>
+<ul><li>以前の名前（Suspended Cymbal Studio）で保存した JSON も、そのまま読み込めます。</li><li>古い形式で、まだなかった項目は、既定値か、以前と同じ動きになる値で補います。</li><li>ごく古い版の「内蔵」の素材を指定した JSON では、今の内蔵の素材（VCSL）が選ばれます。当時と同じ音色にはなりません。</li><li>音を作る仕組み（<a href="engine.html">DSP エンジン</a>）が新しくなると、同じ JSON でも音が変わることがあります。</li></ul>
+</main>

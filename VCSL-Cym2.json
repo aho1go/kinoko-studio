@@ -1,0 +1,53 @@
+{
+  "bank": {
+    "filename": "PlatePCM.bin",
+    "sha256": "f427dd326294cc1f82722f2ae8c7876d78de9c09b9c1f7fbecbdf51577522f31"
+  },
+  "format": {
+    "channels": 2,
+    "encoding": "wav_pcm_s16le",
+    "magic": "CWB2",
+    "sample_rate_hz": 44100
+  },
+  "license": {
+    "id": "CC0-1.0",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "source_url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "processing": {
+    "normalization": "none",
+    "resampler": "none",
+    "trim": "none"
+  },
+  "samples": [
+    {
+      "bytes": 1889418,
+      "filename": "susCymb2_hit_mp1.wav",
+      "frames": 472343,
+      "input_frames": 472343,
+      "recorded_dynamic": "mp",
+      "role": "roll",
+      "sha256": "94e7485a7bc9c52a960aae558a88a0ecdadd4d53af2c22dc97fa4ce1c0e968d7",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%202/susCymb2_hit_mp1.wav"
+    },
+    {
+      "bytes": 2788526,
+      "filename": "susCymb2_hit_fff1.wav",
+      "frames": 697120,
+      "input_frames": 697120,
+      "recorded_dynamic": "fff",
+      "role": "accent",
+      "sha256": "715edddcffc1e5aa7395c9ebe91b6396aa7665fa854b26d37e20953f046ac6f1",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%202/susCymb2_hit_fff1.wav"
+    }
+  ],
+  "schema": 1,
+  "source": {
+    "commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "instrument": "Suspended Cymbal 2",
+    "name": "Versilian Community Sample Library",
+    "set": "VCSL-Cym2",
+    "url": "https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%202"
+  }
+}

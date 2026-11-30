@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Kinoko Studio のヘルプ「素材（音源）」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kinoko Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="素材（音源） · Kinoko Studio ヘルプ（ベータ版）">
+<meta property="og:description" content="Kinoko Studio のヘルプ「素材（音源）」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:url" content="https://aho1go.github.io/kinoko-studio/beta/help/sources.html">
+<meta property="og:image" content="https://aho1go.github.io/kinoko-studio/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>素材（音源） · Kinoko Studio ヘルプ（ベータ版）</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--text:#24211d;--muted:#6a655d;--edge:#dcd8cf;--link:#006569;
+ --accent:#795700;--kinoko:#805400;--studio:#755044;--code:#ebe7de}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--panel:#1a1b1f;--text:#f2f0ea;--muted:#b6b8be;--edge:#34363d;--link:#8ce1e2;
+ --accent:#fed452;--kinoko:#fed452;--studio:#f4e0d4;--code:#26282e}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:20px 16px 64px}a{color:var(--link)}
+.help-head{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;width:fit-content}
+.help-head img{width:44px;height:44px;border-radius:10px;flex:none}
+.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;line-height:1.15}
+.wordmark .k{color:var(--kinoko)}.wordmark .s{color:var(--studio)}
+.wordmark small{display:block;font-size:.74rem;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+nav{color:var(--muted);font-size:.9rem;margin:.9rem 0 1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--edge)}
+h1,h2,h3{line-height:1.35}h1{font-size:1.65rem;margin:.4em 0 .5em}
+h2{color:var(--accent);font-size:1.2rem;margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--edge)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:.94rem}
+th,td{border:1px solid var(--edge);padding:.35em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650}
+code{font:.92em ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:4px}
+pre{overflow:auto;padding:.8em;background:var(--code);border-radius:6px}pre code{padding:0;background:none}
+img{max-width:100%;height:auto}
+</style>
+<main>
+<a class="help-head" href="../"><img src="../../kinoko-icon.png" width="44" height="44" alt=""><span class="wordmark"><span class="k">Kinoko</span> <span class="s">Studio</span><small>ヘルプ（ベータ版）</small></span></a>
+<nav><a href="../">Kinoko Studio を開く</a>　・　ベータ版のヘルプです　・　<a href="../credits.html">ライセンスとクレジット</a></nav>
+<h1 id="top">素材（音源）</h1>
+<p>Kinoko Studio は、シンバルの録音（素材）をもとにロールを組み立て、板の共鳴を足して音を作ります。素材は「マレットと打点」→「素材・シンバル」の <strong>ロールの素材</strong> と、「詳細調整」→「強打・フィルター」の <strong>強打に使う素材</strong> で選びます。</p>
+<h2 id="factory">内蔵の素材</h2>
+<table><thead><tr><th>名前</th><th>内容</th></tr></thead><tbody><tr><td>VCSL-Cym1（標準）</td><td>Versilian Studios の Versilian Community Sample Library（VCSL）の「Suspended Cymbal 1」</td></tr><tr><td>VCSL-Cym2（明るい）</td><td>同じく「Suspended Cymbal 2」。強打が明るめ</td></tr></tbody></table>
+<ul><li>ロールには mp の単打録音を、強打には fff の別録音を使います。</li><li>どちらの録音も CC0 1.0（パブリックドメイン相当）です（<a href="license.html">ライセンスとクレジット</a>）。</li><li>「設定プリセット」の <strong>Factory Preset</strong> で選ぶと、素材と既定の設定をまとめて切り替えられます（<a href="presets.html#factory-preset">プリセット</a>）。</li></ul>
+<h2 id="import">手元の音声ファイルを使う</h2>
+<p>「素材・シンバル」の <strong>単発の音声を追加</strong> から、手元のファイルを読み込めます。</p>
+<ul><li>読み込んだファイルは、このタブの中だけで使います。どこにも送信しません。</li><li>ロールには、ファイルの先頭から最大4秒を使います。強打では、録音の余韻を最大30秒まで残します。</li><li>1つのファイルは最大 48 MB です。0.065 秒より短い音や、音が小さすぎる音は読み込めません。</li></ul>
+<h3 id="formats">読み込める形式</h3>
+<table><thead><tr><th>形式</th><th>対応</th></tr></thead><tbody><tr><td>WAV（RIFF/WAVE）</td><td>PCM 16／24／32-bit、32-bit float。モノラルかステレオ、8〜192 kHz</td></tr><tr><td>AIFF／AIFF-C</td><td>上と同じ範囲（非圧縮と float32）</td></tr><tr><td>MP3、AAC（M4A）、Ogg</td><td>読み込めません。シンバルの高い音と、打った瞬間の形が崩れるためです</td></tr><tr><td>FLAC、CAF</td><td>読み込めません。WAV か AIFF に変換してください</td></tr></tbody></table>
+<p>形式は拡張子ではなく、ファイルの中身で判断します。どのブラウザでも、同じファイルからは同じ音になります。</p>
+<h2 id="roll-accent">ロール用と強打用の素材</h2>
+<ul><li>ロールの素材と強打の素材は、別々に選べます。ロールの素材を追加・変更しても、選んである強打の素材は変わりません。</li><li>強打にもロールと同じ録音を使いたいときは、<strong>強打に使う素材</strong> で <strong>ロールの素材を使う</strong> を選び、<strong>波形を生成</strong> を押してください。次からは、ロールで選んだ素材に連動します。</li><li>「素材・シンバル」の <strong>強打の素材を確認・変更</strong> から、強打の素材の欄にすぐ移れます。</li></ul>
+<h2 id="rights">素材の権利について</h2>
+<p>読み込んだ素材には、その素材の利用条件が適用されます。</p>
+<ul><li>市販の音源ソフトや、DAW に内蔵された音源を鳴らして録音した音は、ほとんどの場合、その音源の使用許諾で「素材として配布すること」や「別のソフトに組み込むこと」が禁じられています。Kinoko Studio で作った作品（WAV）を使うのとは、扱いが違います。</li><li>自分で録音した音や、再配布と組み込みが許された素材（CC0 など）を使ってください。</li><li>書き出した WAV・MIDI の扱いは <a href="license.html">ライセンスとクレジット</a> を見てください。</li></ul>
+</main>

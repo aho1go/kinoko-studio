@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Kinoko Studio のヘルプ「DSP エンジンの版」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kinoko Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="DSP エンジンの版 · Kinoko Studio ヘルプ（ベータ版）">
+<meta property="og:description" content="Kinoko Studio のヘルプ「DSP エンジンの版」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:url" content="https://aho1go.github.io/kinoko-studio/beta/help/engine.html">
+<meta property="og:image" content="https://aho1go.github.io/kinoko-studio/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>DSP エンジンの版 · Kinoko Studio ヘルプ（ベータ版）</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--text:#24211d;--muted:#6a655d;--edge:#dcd8cf;--link:#006569;
+ --accent:#795700;--kinoko:#805400;--studio:#755044;--code:#ebe7de}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--panel:#1a1b1f;--text:#f2f0ea;--muted:#b6b8be;--edge:#34363d;--link:#8ce1e2;
+ --accent:#fed452;--kinoko:#fed452;--studio:#f4e0d4;--code:#26282e}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:20px 16px 64px}a{color:var(--link)}
+.help-head{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;width:fit-content}
+.help-head img{width:44px;height:44px;border-radius:10px;flex:none}
+.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;line-height:1.15}
+.wordmark .k{color:var(--kinoko)}.wordmark .s{color:var(--studio)}
+.wordmark small{display:block;font-size:.74rem;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+nav{color:var(--muted);font-size:.9rem;margin:.9rem 0 1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--edge)}
+h1,h2,h3{line-height:1.35}h1{font-size:1.65rem;margin:.4em 0 .5em}
+h2{color:var(--accent);font-size:1.2rem;margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--edge)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:.94rem}
+th,td{border:1px solid var(--edge);padding:.35em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650}
+code{font:.92em ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:4px}
+pre{overflow:auto;padding:.8em;background:var(--code);border-radius:6px}pre code{padding:0;background:none}
+img{max-width:100%;height:auto}
+</style>
+<main>
+<a class="help-head" href="../"><img src="../../kinoko-icon.png" width="44" height="44" alt=""><span class="wordmark"><span class="k">Kinoko</span> <span class="s">Studio</span><small>ヘルプ（ベータ版）</small></span></a>
+<nav><a href="../">Kinoko Studio を開く</a>　・　ベータ版のヘルプです　・　<a href="../credits.html">ライセンスとクレジット</a></nav>
+<h1 id="top">DSP エンジンの版</h1>
+<p>画面の最下部に「DSP エンジン 1.0」のように表示される番号は、音を作る仕組み（DSP エンジン）の版です。アプリの版（v0.2.60 など）とは別に数えます。</p>
+<h2 id="version">版が上がるとき</h2>
+<ul><li>見た目や操作だけの変更、音が変わらない改良では、エンジンの版は変わりません。</li><li>音が変わる修正をしたときに、エンジンの版を上げます。局所的な修正なら小さい番号（1.0 → 1.1）、多くの設定の音が変わる修正なら大きい番号（1.x → 2.0）を上げます。</li><li>同じ設定でも、エンジンの版が違えば、書き出す WAV が変わることがあります。</li></ul>
+<h2 id="archive">前の版の音が必要なとき</h2>
+<p>公開した Minor 版（アプリの版の最初の2つの数字）は、このサイトの <code>v/&lt;版&gt;/</code>（例：<code>v/0.2/</code>）にあります。最初の公開版は 0.2 です。公開前に使っていた版は掲載しません。それぞれの版から開くヘルプは、その版の説明です。</p>
+<h2 id="browsers">ほかのブラウザとの違い</h2>
+<p>同じ版・同じ設定なら、同じブラウザでは毎回同じ WAV になります。ただし、ブラウザや CPU の種類が違うと、計算のごくわずかな違いから、WAV がビット単位では一致しないことがあります。環境をまたいで同じWAVファイルが必要なときは、書き出したWAVそのものを共有してください。</p>
+</main>
