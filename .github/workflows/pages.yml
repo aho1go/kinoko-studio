@@ -1,0 +1,166 @@
+name: Kinoko Studio public Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      beta_commit:
+        description: Reviewed beta branch tip (full commit SHA)
+        required: true
+        type: string
+      stable_html_sha256:
+        description: Stable HTML SHA-256 from the verified release manifest
+        required: true
+        type: string
+      deploy:
+        description: Deploy to Pages instead of only assembling the artifact
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the dispatched main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: stable-checkout
+          persist-credentials: false
+
+      - name: Check out beta
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/beta
+          path: beta-checkout
+          persist-credentials: false
+
+      - name: Verify refs and assemble Pages
+        env:
+          BETA_COMMIT: ${{ inputs.beta_commit }}
+          STABLE_HTML_SHA256: ${{ inputs.stable_html_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(git -C stable-checkout rev-parse HEAD)" = "$GITHUB_SHA"
+          beta="$(git -C beta-checkout rev-parse HEAD)"
+          if [[ ! "$BETA_COMMIT" =~ ^[0-9a-f]{40}$ || "$beta" != "$BETA_COMMIT" ]]; then
+            echo "Beta branch tip does not match the reviewed beta commit." >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          expected = os.environ["STABLE_HTML_SHA256"]
+          out = Path(os.environ["RUNNER_TEMP"]) / "kinoko-public-site"
+          out.mkdir()
+          shared = {
+              "index.html", "Kinoko-Studio.html", "credits.html", "LICENSE",
+              "ASSET-LICENSES.md", "CC-BY-4.0.txt", "VCSL-CC0-LICENSE.txt",
+              "VCSL-Cym1.json", "VCSL-Cym2.json",
+          }
+          stable_only = {".nojekyll", "kinoko-icon.png", "share-card.png"}
+
+          def fail(reason):
+              raise SystemExit(reason)
+
+          def digest(file):
+              return hashlib.sha256(file.read_bytes()).hexdigest()
+
+          def allowed(name, stable):
+              if name in shared or (stable and name in stable_only):
+                  return True
+              if re.fullmatch(r"help/[a-zA-Z0-9_-]+\.html", name):
+                  return True
+              archived = re.fullmatch(r"v/[0-9]+\.[0-9]+/(.+)", name)
+              return bool(stable and archived and allowed(archived[1], False))
+
+          def copy(checkout, prefix, target, stable):
+              args = ["git", "-C", checkout, "ls-tree", "-rz", "--full-tree", "HEAD"]
+              if prefix:
+                  args += ["--", prefix]
+              for entry in subprocess.check_output(args).split(b"\0"):
+                  if not entry:
+                      continue
+                  info, name = entry.decode("utf-8").split("\t", 1)
+                  mode, kind, _ = info.split()
+                  relative = name.removeprefix(prefix + "/") if prefix else name
+                  # Ignore only public-maintained beta branch root files. All content
+                  # within stable site/ must be classified, and arbitrary beta content fails.
+                  if not stable and relative in {
+                      "README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md",
+                  }:
+                      continue
+                  if not allowed(relative, stable):
+                      fail(f"Unexpected deploy path from {checkout}: {relative!r}")
+                  src = Path(checkout) / name
+                  if mode != "100644" or kind != "blob" or src.is_symlink() or not src.is_file():
+                      fail(f"Not a regular tracked file: {src}")
+                  dest = target / relative
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(src, dest)
+
+          def verify(dir):
+              for required in shared | {"help/index.html"}:
+                  if not (dir / required).is_file() or (dir / required).stat().st_size == 0:
+                      fail(f"Missing or empty required file: {dir / required}")
+              if digest(dir / "index.html") != digest(dir / "Kinoko-Studio.html"):
+                  fail(f"index.html does not match Kinoko-Studio.html: {dir}")
+              license_hash = digest(dir / "VCSL-CC0-LICENSE.txt")
+              for name in ("VCSL-Cym1.json", "VCSL-Cym2.json"):
+                  notice = json.loads((dir / name).read_text(encoding="utf-8"))
+                  license = notice.get("license", {})
+                  if license.get("id") != "CC0-1.0" or license.get("sha256") != license_hash:
+                      fail(f"VCSL CC0 license notice/hash mismatch: {dir / name}")
+
+          copy("stable-checkout", "site", out, True)
+          copy("beta-checkout", "", out / "beta", False)
+          if not (out / ".nojekyll").is_file():
+              fail("Stable site is missing .nojekyll")
+          for dir in (out, out / "beta", *list((out / "v").glob("*"))):
+              verify(dir)
+          actual = digest(out / "Kinoko-Studio.html")
+          if not re.fullmatch(r"[0-9a-f]{64}", expected) or actual != expected:
+              fail("Stable HTML does not match the reviewed release manifest.")
+          PY
+          {
+            echo "### Kinoko Studio Pages artifact"
+            echo "- main: \`$GITHUB_SHA\`"
+            echo "- beta: \`$beta\`"
+            echo "- stable HTML SHA-256: \`$STABLE_HTML_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/kinoko-public-site
+
+  deploy:
+    if: inputs.deploy && vars.PAGES_DEPLOY == 'true'
+    needs: assemble
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

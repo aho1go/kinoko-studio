@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">%%CHANNEL_HEAD%%
+<title>Kinoko Studio · Suspended Cymbal Roll Designer · %%BUILD_LABEL%%</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,%%KINOKO_STILL%%">
+<script>
+(() => {
+  const root=document.documentElement,key='kinoko.theme',choices=['auto','dark','light'];
+  // #127: the controls are drawn long before the 12 MB page has arrived. Until app.js is
+  // ready, everything but the theme switch and the status line is inert (no pointer, no
+  // keyboard). On success app.js calls kinokoBoot.ready(); if the page loads without that, the
+  // start failed: aria-busy is cleared so the failure is announced, and the controls stay inert.
+  root.classList?.add('kinoko-loading');
+  let boot='loading';
+  const locked=[],keepers='#status, .theme-switch';
+  const lock=node=>{
+    for(const el of node.children??[]){
+      if(el.matches?.(keepers))continue;
+      if(el.querySelector?.(keepers))lock(el);
+      else if(!el.inert){el.inert=true;locked.push(el);}
+    }
+  };
+  globalThis.kinokoBoot=Object.freeze({
+    lock(){
+      if(boot!=='loading')return;
+      lock(document.getElementById('studio-main')??{});
+      window.KinokoTheme?.bind(document.getElementById('theme-mode'));
+    },
+    ready(){
+      if(boot!=='loading')return;
+      boot='ready';
+      for(const el of locked.splice(0))el.inert=false;
+      root.classList?.remove('kinoko-loading');
+      document.getElementById('studio-main')?.removeAttribute?.('aria-busy');
+    },
+    fail(){
+      if(boot!=='loading')return;
+      boot='failed';
+      root.classList?.replace('kinoko-loading','kinoko-failed');
+      document.getElementById('studio-main')?.removeAttribute?.('aria-busy');
+      const s=document.getElementById('status');
+      if(s){s.setAttribute('role','alert');s.textContent='起動できませんでした。ページを再読み込みしてください。';}
+    },
+    get state(){return boot;}
+  });
+  globalThis.addEventListener?.('load',()=>globalThis.kinokoBoot.fail());
+  const os=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: light)'):null;
+  const subscribers=new Set();
+  let mode='auto';
+  try{const saved=localStorage.getItem(key);if(choices.includes(saved))mode=saved;}catch{/* Optional on file://. */}
+  function apply(){
+    const theme=mode==='auto'?(os?.matches?'light':'dark'):mode;
+    if(root.dataset.theme!==theme){
+      root.dataset.theme=theme;
+      for(const notify of subscribers)notify(theme);
+    }
+  }
+  apply();
+  const follow=()=>{if(mode==='auto')apply();};
+  if(os?.addEventListener)os.addEventListener('change',follow);
+  else os?.addListener?.(follow);
+  const bound=new WeakSet();
+  window.KinokoTheme={
+    bind(select){
+      // Bound once: kinokoBoot.lock() binds it while the page loads (#127), app.js again later.
+      if(!select||bound.has(select))return;
+      bound.add(select);
+      select.value=mode;
+      select.addEventListener('change',()=>{
+        if(!choices.includes(select.value))return;
+        mode=select.value;
+        try{localStorage.setItem(key,mode);}catch{/* Session still works without storage. */}
+        apply();
+      });
+    },
+    listen(notify){subscribers.add(notify);}
+  };
+})();
+</script>
+<style>
+.kinoko-loading #studio-main :is(button,input,select:not(#theme-mode),summary,.knob,label:not([for=theme-mode])){pointer-events:none}
+:is(.kinoko-loading,.kinoko-failed) #studio-main [inert]{opacity:.5}
+.kinoko-loading #status::before{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-end:.45em;vertical-align:-.08em;border:2px solid var(--edge);border-top-color:var(--accent);border-radius:50%;animation:kinoko-spin .9s linear infinite}
+@keyframes kinoko-spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.kinoko-loading #status::before{animation:none;border-color:var(--accent)}}
+.worker-progress{display:grid;order:1;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;flex:1 0 100%;min-width:0;color:var(--muted);font-size:.77rem}
+.worker-progress progress{width:100%;height:.54rem;accent-color:var(--accent)}
+/* Base */
+/* Shared by native controls, SVG, legend swatches and canvas paint. */
+:root{color-scheme:dark;
+ --bg:#101114;--panel:#1a1b1f;--edge:#34363d;--text:#f2f0ea;--muted:#b6b8be;--accent:#fed452;
+ --blue:#9adade;--red:#ffab98;--purple:#e1aeff;--gold-fill:#fed452;--on-gold:#17130a;
+ --surface:#23242a;--button:#2a2b32;--control-edge:#787b86;--recess:#141519;--track:#50525d;
+ --select-bg:#282a30;--tab-active:#17181c;--selected:#42341c;--badge:#352d24;--badge-ink:#ffe0ad;
+ --ready:#80b9b9;--badge-edge:#a27749;--changed:#ff9d85;
+ --sticky:#222328;--sticky-edge:#6f717b;--sticky-fade:#101114de;--sticky-clear:#10111400;
+ --wordmark-kinoko:#fed452;--wordmark-studio:#f4e0d4;
+ --graph:#111319;--graph-panel:#1b202a;--graph-lane:#19202d;--graph-edge:#475367;--graph-grid:#c7d3de;
+ --graph-label:#e1e7e9;--graph-unit:#aeb6c3;--graph-beat:#f4c776;--graph-inspect:#cfdaed;--graph-head:#fff4bf;
+ --fft-ink:#ffac86;--mode-ink:#f4ca81;--mode2-ink:#8ce1e2;--rms-ink:#76ead1;--strike-ink:#b4d8ff;--wave-ink:#ddc4ff;--wave2-ink:#9dbaff;--spread-ink:#b4eacb;
+ --left-ink:#84c9ff;--right-ink:#f4a3b5;--single-ink:#d6ece9;--accent-end:#ffd06e;--accent-mid:#ff9e78;
+ --marker-start:#96e2e1;--marker-high:#e1aeff;--marker-speed:#f4c776;--marker-accent:#ffc477;--marker-gap:#ffcf88;--marker-stop:#ffad9c;--marker-tail:#b6dab7;
+ --fft-0:#0d111c;--fft-1:#202650;--fft-2:#522e79;--fft-3:#9a3a74;--fft-4:#e06853;--fft-5:#faab58;--fft-6:#ffe796;
+ --spread-0:#223b50;--spread-1:#367a80;--spread-2:#8cdab8;--spread-3:#e7f6bb;
+ accent-color:var(--accent);background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light;
+ --bg:#f4f3ef;--panel:#fff;--edge:#dcd8cf;--text:#24211d;--muted:#6a655d;--accent:#795700;
+ --blue:#006569;--red:#97372a;--purple:#694585;--gold-fill:#f5c42a;--on-gold:#211b0e;
+ --surface:#f2efe8;--button:#f7f4ed;--control-edge:#878176;--recess:#faf8f2;--track:#d6cfc2;
+ --select-bg:#fcfaf5;--tab-active:#fffcf7;--selected:#fbe6a1;--badge:#fff2c7;--badge-ink:#715000;
+ --ready:#286f68;--badge-edge:#a87822;--changed:#a8321f;
+ --sticky:#f8f5ee;--sticky-edge:#a8a196;--sticky-fade:#5a524442;--sticky-clear:#5a524400;
+ --wordmark-kinoko:#805400;--wordmark-studio:#755044;
+ --graph:#fffcf5;--graph-panel:#f0ece4;--graph-lane:#f4f0e9;--graph-edge:#a79e90;--graph-grid:#776d5d;
+ --graph-label:#4b4236;--graph-unit:#675c4f;--graph-beat:#7b5405;--graph-inspect:#3e3c39;--graph-head:#28221b;
+ --fft-ink:#913e25;--mode-ink:#785500;--mode2-ink:#00656b;--rms-ink:#006955;--strike-ink:#246094;--wave-ink:#65378c;--wave2-ink:#2c55a2;--spread-ink:#276147;
+ --left-ink:#175687;--right-ink:#a63459;--single-ink:#504c6a;--accent-end:#875900;--accent-mid:#9a3e1d;
+ --marker-start:#136a65;--marker-high:#774397;--marker-speed:#7b5405;--marker-accent:#8a4507;--marker-gap:#8d5a1c;--marker-stop:#9e372a;--marker-tail:#396d3d;
+ --fft-0:#fff9ee;--fft-1:#f4e8d4;--fft-2:#e5c9a7;--fft-3:#d59468;--fft-4:#b96345;--fft-5:#8a3b50;--fft-6:#542243;
+ --spread-0:#dcece4;--spread-1:#9fceba;--spread-2:#4c9a84;--spread-3:#215f53;
+ accent-color:var(--accent);
+}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}
+main{width:min(1136px,100%);margin:auto;padding:22px 20px 44px}
+h1{margin:.22em 0 .18em;font-size:clamp(2rem,6vw,3.25rem);letter-spacing:-.045em}p{line-height:1.5;margin:.5em 0}h2{margin:0 0 .55em;font-size:1.1rem;color:var(--accent)}
+.sub,small{color:var(--muted)}
+section,details{min-width:0;border:1px solid var(--edge);background:var(--panel);border-radius:16px;overflow:hidden;padding:16px}
+details{margin-top:15px}summary{color:var(--accent);font-weight:650;cursor:pointer;padding:3px 0}footer{margin-top:16px}#engine-version{display:block;margin-top:5px}
+button{background:var(--button);color:var(--text);border:1px solid var(--control-edge);font:inherit;border-radius:8px;padding:.47rem .7rem;cursor:pointer}button.go{background:var(--gold-fill);color:var(--on-gold);border-color:var(--accent);font-weight:700}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+select{display:block;width:100%;margin:8px 0;background:var(--select-bg);color:var(--text);border:1px solid var(--control-edge);border-radius:8px;padding:8px;font:inherit}input[type=file]{display:block;width:100%;margin:8px 0;color:var(--text)}
+input[type=range]{display:block;width:100%;margin:.65rem 0 .35rem}
+.flex{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.legend{display:flex;gap:15px;align-items:center;font-size:.85rem;flex-wrap:wrap}.sym{font-size:1.2rem;vertical-align:middle}#sv-state{font-size:.9rem;margin-left:auto;color:var(--muted)}
+
+/* Native checkbox semantics with a switch track and a visible thumb. */
+.toggle-label{display:inline-flex;align-items:center;gap:.45rem;min-height:26px;cursor:pointer}
+.toggle-label:has(.toggle:disabled){cursor:default;opacity:.55}
+input.toggle[type=checkbox]{appearance:none;flex:none;margin:0;width:2.12rem;height:1.15rem;
+ border:1px solid var(--muted);border-radius:99px;cursor:inherit;
+ background:radial-gradient(circle, var(--muted) .34rem, transparent .36rem) .08rem center/.82rem 100% no-repeat var(--button)}
+input.toggle[type=checkbox]:checked{border-color:var(--toggle-on,var(--accent));
+ background:radial-gradient(circle, var(--panel) .34rem, transparent .36rem) calc(100% - .08rem) center/.82rem 100% no-repeat var(--toggle-on,var(--accent))}
+@media(forced-colors:active){
+ input.toggle[type=checkbox],input.toggle[type=checkbox]:checked{
+  appearance:auto;width:1rem;height:1rem;border:revert;border-radius:revert;background:revert}
+}
+.ctrl .toggle-label input{order:-1}
+
+/* Controls */
+.ctrl{padding:8px 0;border-top:1px solid var(--edge)}.ctrl:first-child{border-top:0}.ctrl small{display:block;font-size:.79rem;line-height:1.4}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.row output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent)}
+.uploads{margin:14px 0;padding:10px 12px;background:var(--surface);border-radius:9px}
+.knob-wrap{display:flex;align-items:center;gap:10px;margin:5px 0 3px;min-height:40px}
+.knob-wrap small{flex:1;margin:0}
+.knob{width:40px;height:40px;border-radius:50%;flex:none;position:relative;display:grid;place-items:center;touch-action:none;user-select:none;cursor:ns-resize}
+.knob svg{display:block;width:100%;height:100%;pointer-events:none}
+.knob-track,.knob-progress{fill:none;stroke-width:3.2;stroke-linecap:round}
+.knob-track{stroke:var(--track)}.knob-progress{stroke:var(--accent)}
+.knob-body{fill:var(--surface);stroke:var(--control-edge)}
+.knob-pointer,.knob-default{stroke-width:2.2;stroke-linecap:round}
+.knob-pointer{stroke:var(--text)}.knob-default{stroke:var(--red);stroke-width:2}
+.parameter-range{position:relative;min-width:0;margin:5px 0 3px;--thumb-radius:8px}
+.parameter-range input[type=range]{appearance:none;margin:0;width:100%;height:24px;background:transparent;touch-action:pan-y}
+.parameter-range input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--current-track,0%),var(--track) 0)}
+.parameter-range input::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:16px;height:16px;margin-top:-6px;border:1px solid var(--control-edge);border-radius:50%;background:var(--accent)}
+.parameter-range input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--current-track,0%),var(--track) 0)}
+.parameter-range input::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:1px solid var(--control-edge);border-radius:50%;background:var(--accent)}
+.parameter-range:has(input:disabled) .range-ticks,.parameter-range input:disabled{opacity:.52}
+.range-ticks{position:relative;min-height:18px;margin:0 var(--thumb-radius);pointer-events:none;color:var(--muted);font-size:.67rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range-ticks span{position:absolute}
+.range-default{top:-7px;width:0;height:0;transform:translateX(-50%);border-inline:3px solid transparent;border-bottom:5px solid var(--red);z-index:1}
+.range-center{top:-7px;height:5px;border-left:1px solid var(--muted)}
+.range-min-label{left:0}.range-max-label{right:0}
+.range-center-label{transform:translateX(-50%)}
+.knob[data-disabled="true"]{opacity:.4;cursor:default}
+.knob:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.knob input[type=range]{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+@media(forced-colors:active){
+ .parameter-range input[type=range],.range-ticks,.knob svg{forced-color-adjust:none}
+ .parameter-range input::-webkit-slider-runnable-track{box-sizing:border-box;background:Canvas;border:1px solid CanvasText}
+ .parameter-range input::-moz-range-track{box-sizing:border-box;background:Canvas;border:1px solid CanvasText}
+ .parameter-range input::-webkit-slider-thumb{background:Highlight;border-color:CanvasText;margin-top:-7px}
+ .parameter-range input::-moz-range-thumb{background:Highlight;border-color:CanvasText}
+ .parameter-range input:focus-visible,.knob:focus-within{outline-color:Highlight}
+ .range-ticks{color:CanvasText}.range-center{border-color:CanvasText}.range-default{border-bottom-color:LinkText}
+ .knob-track{stroke:CanvasText}.knob-progress{stroke:Highlight}
+ .knob-body{fill:Canvas;stroke:CanvasText}.knob-pointer{stroke:CanvasText}.knob-default{stroke:LinkText}
+}
+
+
+/* Header */
+.hero{margin:0 0 12px}
+.tag{color:var(--accent);font:700 .74rem system-ui;letter-spacing:.13em;text-transform:uppercase}
+.hero-head{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.theme-switch{display:flex;align-items:center;gap:.42rem;margin-inline-start:auto;color:var(--muted);font-size:.77rem;white-space:nowrap}
+.theme-switch select{display:inline-block;width:auto;margin:0;padding:.28rem .40rem}
+.hero .tag{display:flex;align-items:center;gap:8px;letter-spacing:.09em}
+.brand-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#f1e8d9}
+.brand-mark img{width:21px;height:25px;object-fit:contain}
+.brand-name{font-size:.79rem;color:var(--accent)}
+.brand-mode{font-size:.70rem;color:var(--muted)}
+.title-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;margin:4px 0 0}
+.wordmark{width:max-content;max-width:100%;text-align:right}
+.wordmark h1{margin:0;font-size:clamp(1.65rem,7.5vw,3.25rem);line-height:1.07;white-space:nowrap}
+/* Gold from the cap and the warm background from the still mascot asset. */
+.wordmark-kinoko{color:var(--wordmark-kinoko)}
+.wordmark-studio{color:var(--wordmark-studio)}
+.product-subtitle{margin:2px 0 0;text-align:right;color:var(--muted);font-size:clamp(.79rem,2.7vw,.94rem);letter-spacing:.025em}
+.build-version{border:1px solid var(--edge);border-radius:5px;padding:.20em .45em;white-space:nowrap;color:var(--muted);font:650 .73rem system-ui}
+
+/* Audition transport: only this bar stays in view, not the output/export panel. */
+#status{min-height:1.8em;font-size:.86rem;color:var(--muted)}
+.transport{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin-bottom:7px;padding:8px 12px;border-radius:12px}
+.transport-content{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:5px;min-width:0}
+.transport-upper{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
+.transport .transport-upper #status{min-width:0}
+.transport-upper .listen-actions{grid-column:1;grid-row:1}
+.transport-upper .compare-buttons{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:759px){
+ .transport-upper{grid-template-columns:minmax(0,1fr) auto}
+ .transport-upper .compare-buttons{grid-column:2}
+ .transport .transport-upper #status{grid-column:1/-1;grid-row:2;min-height:5.25em}
+}
+@media(max-width:360px){
+ .transport-upper .listen-actions button,.transport-upper .compare-buttons button{padding-inline:6px}
+}
+.transport-audition{display:grid;grid-template-columns:auto minmax(9.5rem,.35fr) minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.transport-audition #play{flex:none;min-width:6.4em;text-align:center}
+.listen-actions{display:flex;flex-wrap:wrap;gap:6px}
+.transport .listen-actions{gap:5px}
+#kinoko-mascot{display:block;width:104px;height:104px;border-radius:16px;align-self:center;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #kinoko-mascot[data-pose="generating"] .kinoko-cymbal{animation:kinoko-generating .88s ease-in-out infinite}
+  @keyframes kinoko-generating{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+}
+@media(max-width:795px){#kinoko-mascot{width:clamp(64px,15vw,92px);height:auto;aspect-ratio:1}.transport{gap:8px}}
+.transport button{font-size:.86rem;white-space:nowrap;padding:.38em .58em}
+.transport .go:disabled{background:var(--button);border-color:var(--control-edge);color:var(--muted);opacity:.7;cursor:default}
+.transport button:disabled{cursor:default}
+.transport #status{flex:1 1 200px;min-height:0;margin:0;line-height:1.3}
+.compare-buttons{display:flex;align-items:center;gap:4px;margin-inline-start:auto}
+.compare-buttons button[aria-pressed=true]{border-color:var(--accent);background:var(--selected)}
+.compare-buttons button[data-state=ready]:not([aria-pressed=true]){border-color:var(--ready)}
+.compare-buttons button[data-state=dirty]::after{content:' •';color:var(--accent)}
+
+/* Monitoring, main output and export */
+.export-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 14px;margin-top:15px}
+.export-panel>h2{margin:0}
+.export-panel .export-actions{margin:0;flex-wrap:wrap;align-items:center;min-width:0}
+@media(max-width:560px){.export-panel{grid-template-columns:minmax(0,1fr)}}
+.wav-format{display:inline-flex;align-items:center;gap:.32rem;font-size:.78rem;color:var(--muted)}
+.wav-format select{width:auto}
+.export-panel button:disabled{cursor:default}
+.output-protection{grid-column:1/-1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;
+ column-gap:1em;row-gap:.15em;margin:0;font-size:.77rem;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums;border-top:1px solid var(--edge);padding-top:8px}
+.output-protection[data-active=true] #protection-state{font-weight:700;color:var(--accent)}
+#main-output{min-width:0}
+#main-output .ctrl{padding:0}
+.play-shape{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,.35fr);gap:7px 15px;align-items:start}
+#monitor-controls{min-width:0}
+#monitor-controls .row{gap:3px}
+#monitor-controls .row label,#monitor-controls .row output{font-size:.76rem;white-space:nowrap}
+#monitor-controls .knob-wrap{min-height:42px;margin:2px 0 0;gap:5px}
+#monitor-controls .knob{width:42px;height:42px;flex:none}
+#monitor-controls .knob-wrap small{font-size:.69rem;line-height:1.2}
+#monitor-value{color:var(--accent)}
+
+/* Play and cymbal panels; the source belongs with the plate. */
+.studio{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.studio>.primary-panel{margin:0}
+.primary-panel>summary{min-height:28px}
+.primary-panel>summary>h2{display:inline;margin:0;color:inherit}
+.primary-panel[open]>summary{margin-bottom:10px}
+.plate-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px 20px;align-items:start}
+.plate-layout>#cymbal-settings{grid-column:1/-1;margin-top:0}
+@media(max-width:759px){.plate-layout{grid-template-columns:minmax(0,1fr);row-gap:10px}}
+.plate svg{width:100%;height:auto;display:block;background:var(--recess);border:1px solid var(--edge);border-radius:12px}
+#diagram{touch-action:pan-y;cursor:ew-resize;max-width:560px;margin-inline:auto}.label{font-size:14px}.axis{font-size:12px}
+.plan{width:100%;height:auto;background:var(--recess);border-radius:8px;margin:5px 0;display:block}
+.quick-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.plate .quick-pair{grid-template-columns:1fr}
+.quick-pair>.ctrl{border:0;padding:5px 0}
+.quick-pair .ctrl small{display:none}.quick-pair .ctrl label{font-size:.92rem}
+.quick-pair input[type=range]{margin:.5rem 0 .25rem}
+.quick-ends .ctrl small{display:none}.quick-ends .ctrl:first-child{padding-top:2px}
+.quick-snap{margin-top:7px;padding-top:7px;border-top:1px solid var(--edge)}
+#scoreStatus,#finishSummary{font-size:.82rem;margin:6px 0 0}
+#finishSummary{color:var(--muted)}
+#quick-finish{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:center;min-height:40px}
+#quick-finish .ctrl{flex:1 1 165px;border:0;padding:.35rem 0}
+#quick-finish select{margin:4px 0 0}
+#quick-finish .ctrl small{display:none}
+#quick-finish .ctrl .row label{font-size:.92rem}
+.plate .cymbal-pane{margin-top:8px;padding:8px 10px;background:var(--surface);border-radius:9px}
+.plate .cymbal-pane[open] summary{border-bottom:1px solid var(--edge);padding-bottom:8px}
+#cymbal-settings{margin-top:10px;padding:8px 10px;background:var(--surface);border-radius:9px}
+#cymbal-settings .uploads{padding:4px 0;margin:8px 0}
+#cymbal-settings .uploads select{margin-bottom:4px}
+.source-note{display:block;margin-top:6px;overflow-wrap:anywhere}
+#review-accent-source{margin-top:6px}
+#cymbal-settings[open] summary{border-bottom:1px solid var(--edge);padding-bottom:8px}
+#cymbal-settings h3{font-size:.9rem;color:var(--blue)}
+#positions,#accent-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#positions .row,#accent-filter .row{flex-wrap:wrap;row-gap:3px}
+#positions .ctrl small,#accent-filter .ctrl small{font-size:.75rem}
+#filterPlot{display:block;width:100%;height:auto;max-height:126px;background:var(--recess);border:1px solid var(--edge);border-radius:8px}
+#filterCaption{display:block;margin:5px 0 10px}
+#presetStatus{display:block;margin-top:5px}
+
+/* Editor tabs */
+.tuning{margin-top:14px}
+.tuning>summary{min-height:28px}
+.tuning[open]>summary{margin-bottom:12px}
+.tuning[open] #advanced-count{display:none}
+#advanced-count{display:inline-block;margin-inline-start:.55em;padding:.08em .55em;border:1px solid var(--badge-edge);border-radius:20px;
+ color:var(--badge-ink);background:var(--badge);font-size:.79rem;font-weight:550;white-space:nowrap}
+/* Issue #74: rows that differ from the loaded preset (or the defaults). */
+label[data-changed=true]{color:var(--changed);font-weight:700}
+label[data-changed=true]::before{content:'●';display:inline-block;margin-inline-end:.3em;font-size:.62em;vertical-align:.18em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tab-count{display:inline-block;min-width:1.45em;margin-inline-start:.4em;padding:0 .4em;border-radius:20px;
+ background:var(--changed);color:var(--panel);font-size:.74rem;font-weight:700;line-height:1.45;text-align:center;vertical-align:.08em}
+.tab-bar{display:flex;align-items:stretch;gap:0;margin:0;position:relative;z-index:1}
+.tab-bar button{min-width:0;min-height:44px;background:var(--button);padding:.52em .85em;color:var(--muted);
+ border:1px solid var(--edge);border-radius:0;font-size:.90rem;overflow-wrap:anywhere}
+.tab-bar button+button{border-inline-start:0}
+.tab-bar button:first-child{border-start-start-radius:10px}
+.tab-bar button:last-child{border-start-end-radius:10px}
+.tab-bar button[aria-selected=true]{background:var(--tab-active);color:var(--text);font-weight:700;
+ border-top:3px solid var(--accent);border-bottom-color:var(--tab-active);padding-top:calc(.52em - 2px)}
+.tab-bar button:focus-visible,.tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.tab-panel{margin-top:-1px;border-radius:0 10px 10px 10px;background:var(--tab-active)}
+.tab-panel h3{font-size:.89rem;color:var(--blue);margin:.25em 0 .45em}
+.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.panel-block{border:1px solid var(--edge);border-radius:10px;padding:10px;min-width:0}
+#panel-resonance .panel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Analysis chart */
+.analysis{margin-top:15px}.chart{position:relative;width:100%;aspect-ratio:2.62;background:var(--graph);border-radius:10px;overflow:hidden;min-height:142px}
+.chart canvas,.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chart canvas{image-rendering:auto}.chart svg{pointer-events:none;overflow:visible}
+.legendbar{width:min(190px,44vw);height:.62rem;border-radius:8px;background:linear-gradient(90deg,var(--fft-0),var(--fft-1),var(--fft-2),var(--fft-3),var(--fft-4),var(--fft-5),var(--fft-6))}
+.chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.chart-controls select{display:inline-block;width:auto}
+#fftEvents{display:flex;flex-wrap:wrap;gap:7px 12px;padding:0;list-style:none;color:var(--muted);font-size:.82rem}
+#fftEvents button{padding:3px 7px;font-size:.82rem}#fftReadout{min-height:1.4rem;font-size:.87rem}
+#readoutHelp{margin:8px 0 4px}
+#readoutRows{margin:8px 0 4px;padding:4px 0;border-top:1px solid var(--edge)}
+#readoutRows>div{display:grid;grid-template-columns:7.7em minmax(0,1fr);align-items:start;column-gap:.65em;padding:3px 0}
+#readoutRows dt{margin:0;font-weight:650}
+#readoutRows dd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.3em),1fr));gap:.1em .45em;margin:0;line-height:1.42;color:var(--text);font-variant-numeric:tabular-nums lining-nums}
+#readoutRows dd span{white-space:nowrap;min-height:1.42em}
+#readoutRows [data-readout=wave] dd{grid-template-columns:repeat(auto-fill,minmax(min(100%,9.4em),1fr))}
+@media(max-width:430px){
+ #readoutRows>div{grid-template-columns:6.6em minmax(0,1fr);column-gap:.45em}
+ #readoutRows dd{font-size:.81rem}
+}#playhead{vector-effect:non-scaling-stroke}
+.stale-chart{margin:0 0 6px;color:var(--accent);font-size:.83rem}
+.analysis[data-stale=true] .chart{opacity:.72}
+#fftChart[data-fft=false] #fftCanvas{opacity:0}
+#modeControls{padding-top:8px;font-size:.85rem}
+#analysisLayers{display:flex;flex-wrap:wrap;gap:4px 16px;border:0;margin:6px 0;padding:0}
+#analysisLayers legend{position:absolute;clip-path:inset(50%)}
+#analysisLayers label{white-space:nowrap}
+#analysisLayers .toggle{--toggle-on:currentColor;color:inherit}
+.legend-taps{color:var(--strike-ink)}.legend-wave{color:var(--wave-ink)}
+#strikeLegend,#waveLegend,#spreadLegend{margin:7px 0;color:var(--muted)}
+#strikeHitArea,#waveHitArea,#spreadHitArea{position:absolute;cursor:crosshair;touch-action:pan-y}
+#fftChart{--strike-space:0px;--wave-space:0px}
+#fftChart[data-strikes=true]{--strike-space:66px;min-height:270px;aspect-ratio:2.35}
+#fftChart[data-wave=true]{--wave-space:61px;min-height:270px;aspect-ratio:2.35}
+#fftChart[data-wave=true][data-strikes=true]{min-height:334px;aspect-ratio:2.1}
+#fftChart[data-spread=true]{min-height:calc(259px + var(--strike-space) + var(--wave-space));aspect-ratio:2.35}
+#fftChart[data-spread=true]:is([data-strikes=true],[data-wave=true]){aspect-ratio:2.1}
+#fftChart[data-spread=true][data-strikes=true][data-wave=true]{min-height:386px;aspect-ratio:1.9}
+.legend-spread{color:var(--spread-ink)}
+.spread-scale{display:inline-block;width:min(105px,29vw);height:.60em;border-radius:4px;vertical-align:baseline;
+ background:linear-gradient(90deg,var(--spread-0),var(--spread-1),var(--spread-2),var(--spread-3));border:1px solid var(--graph-edge)}
+#graphHitArea{position:absolute;cursor:crosshair;touch-action:pan-y}
+#fftCanvas{pointer-events:none}
+.graph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 9px}
+.graph-tools button{font-size:.8rem;padding:.32em .58em}
+.graph-tools button:disabled{cursor:default}
+#zoomLabel{margin-inline-start:4px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend-fft{color:var(--fft-ink)}.legend-mode{color:var(--mode-ink)}.legend-rms{color:var(--rms-ink)}
+#chartOptions{margin-bottom:9px}
+#chartOptions>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#chartOptions select{margin:2px 0;font-size:.82rem}
+#chartOptions label{font-size:.83rem}
+
+/* Responsive */
+@media(min-width:760px) and (min-height:480px){
+  .transport{position:sticky;top:0;z-index:5}
+  .transport[data-pinned=true]{background:transparent;border-color:transparent;border-radius:0;overflow:visible}
+  /* Full-bleed paint only: do not resize the bar or its controls when it pins. */
+  .transport[data-pinned=true]::before{
+    content:"";position:absolute;inset:-1px -1px -18px;z-index:-1;pointer-events:none;
+    border-image:linear-gradient(to bottom,var(--sticky) calc(100% - 19px),var(--sticky-edge) calc(100% - 19px) calc(100% - 18px),var(--sticky-fade) calc(100% - 18px),var(--sticky-clear)) fill 0 / 0 / 0 100vmax;
+  }
+  .transport #status{min-height:2.6em}
+  :is(button,input,select,summary,[role=tabpanel]){scroll-margin-top:var(--transport-scroll-margin,148px)}
+}
+@media(max-width:795px){
+  .listen-actions{grid-column:1/-1}
+  #panel-resonance .panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:759px){
+  .transport-audition{gap:5px}
+}
+@media(max-width:540px){
+  .play-shape{grid-template-columns:minmax(0,1fr)}
+  .transport{padding:7px 8px}
+  .transport #status{flex-basis:100%}
+  .quick-pair{gap:0 11px}
+  #positions{grid-template-columns:1fr}
+  .panel-grid,#panel-resonance .panel-grid{grid-template-columns:1fr}
+  .tab-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tab-bar button{font-size:.76rem;padding-inline:.28em}
+  .tab-panel{border-top-right-radius:0}
+}
+@media(max-width:480px){.chart{aspect-ratio:1.72}}
+@media(max-width:430px){
+  main{padding:22px 11px 36px}
+  section,details{padding:12px}
+  .axis{font-size:14px}
+}
+/* Keep the same pointer and keyboard seek available in compact layouts. */
+.transport-overview{display:grid;align-items:center;min-width:0}
+.transport-overview[hidden]{display:grid!important;visibility:hidden}
+.transport-overview-slot{position:relative;min-width:0}
+.transport-overview-slot:has(#workerProgress:not([hidden])) .transport-overview-plot{visibility:hidden}
+#workerProgress{position:absolute;inset:0;visibility:visible;background:var(--graph);border:1px solid var(--graph-edge);border-radius:6px;padding:3px 5px;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:2px;line-height:1;pointer-events:none}
+#workerProgress[hidden]{display:none}
+#workerProgressLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:759px),(max-height:479px){
+ .transport-audition{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr)}
+ .transport-audition #play{grid-column:1;grid-row:1}
+ #monitor-controls{grid-column:1;grid-row:2}
+ #monitor-controls .knob-wrap{flex-wrap:wrap;row-gap:2px}
+ #monitor-controls .knob-wrap small{flex:1 1 100%}
+ .transport-audition .transport-overview{grid-column:2;grid-row:1/3}
+ .transport-overview .transport-overview-notes{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(min-width:760px) and (min-height:480px){
+ .transport-overview{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;flex:1 1 18rem;min-width:0}
+}
+.transport-overview-plot{position:relative;min-width:0;background:var(--graph);border:1px solid var(--graph-edge);border-radius:6px;overflow:hidden}
+.transport-overview-plot:focus-within{outline:2px solid var(--accent-end);outline-offset:2px}
+.transport-overview-plot svg{display:block;width:100%;height:35px;cursor:ew-resize}
+.transport-overview-plot[data-disabled=true] svg{cursor:default}
+.transport-overview-plot input{position:absolute;inset:0;opacity:0;pointer-events:none;margin:0}
+.transport-overview[data-stale=true] svg{opacity:.5}
+.transport-overview-notes{display:flex;align-items:center;gap:7px;font-size:.72rem;white-space:nowrap;color:var(--graph-label)}
+.transport-overview-notes i{font-style:normal}
+</style>
+<main id="studio-main" aria-busy="true">%%CHANNEL_BANNER%%
+<header class="hero">
+<div class="hero-head"><div class="tag">%%OFFICIAL_MARK%%<span class="brand-name">%%BRAND%%</span></div>
+<div class="theme-switch"><label for="theme-mode">外観</label><select id="theme-mode"><option value="auto">自動（OS）</option><option value="dark">ダーク</option><option value="light">ライト</option></select></div>%%HELP_HEADER%%
+</div>
+<div class="title-line">
+  <div class="wordmark">
+    <h1><span class="wordmark-kinoko">Kinoko</span> <span class="wordmark-studio">Studio</span></h1>
+    <p class="product-subtitle">Suspended Cymbal Roll Designer</p>
+  </div>
+  <span class="build-version">%%BUILD_LABEL%%</span>
+</div>
+</header>
+<div id="transport-sentinel" aria-hidden="true" style="height:1px;margin-top:-1px"></div>
+<section id="transport" class="transport" aria-label="生成と再生">
+  <div id="kinoko-mascot" aria-hidden="true"></div>
+  <div class="transport-content">
+    <div class="transport-upper">
+      <div class="listen-actions">
+        <button class="go" id="refresh" aria-keyshortcuts="Meta+Enter Control+Enter">波形を生成</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">読み込み中です。初回は回線の速さによって、しばらくかかります。</p>
+      <div class="compare-buttons" role="group" aria-label="A/B比較">
+        <button type="button" id="compareA" aria-pressed="true" aria-label="Aへ切り替え">A</button>
+        <button type="button" id="compareB" aria-pressed="false" aria-label="Bへ切り替え">B</button>
+        <button type="button" id="compareCopy" aria-label="現在の設定をもう片方へ上書きコピー">A → B</button>
+      </div>
+    </div>
+    <div class="transport-audition">
+      <button id="play" aria-keyshortcuts="Space" disabled>▶ 再生</button>
+      <div id="monitor-controls">
+        <div class="row"><label for="monitor-volume">試聴音量</label><output id="monitor-value" for="monitor-volume">100%</output></div>
+        <input id="monitor-volume" type="range" min="0" max="100" step="1" value="100" aria-describedby="monitor-help">
+        <small id="monitor-help">再生だけ。WAVには影響しません。</small>
+      </div>
+      <div class="transport-overview" id="transportOverview" aria-label="生成した音の全体図" hidden>
+        <div class="transport-overview-slot">
+          <div class="transport-overview-plot" id="transportOverviewPlot" data-disabled="true">
+            <svg id="transportOverviewSvg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 25H400" stroke="var(--graph-edge)" vector-effect="non-scaling-stroke"></path>
+              <g id="transportOverviewTracks"></g>
+              <line id="transportOverviewHead" y1="0" y2="40" stroke="var(--graph-head)" stroke-width="1.5" vector-effect="non-scaling-stroke" visibility="hidden"></line>
+            </svg>
+            <input id="transportOverviewSeek" type="range" min="0" max="1" value="0" step="any" aria-label="全体図で試聴位置を変更" aria-describedby="transportOverviewState" disabled>
+          </div>
+          <div id="workerProgress" class="worker-progress" hidden>
+            <span id="workerProgressLabel">生成中</span>
+            <progress id="workerProgressBar" max="4" aria-label="波形生成の進み具合"></progress>
+          </div>
+        </div>
+        <small class="transport-overview-notes">
+          <i style="color:var(--rms-ink)">RMS</i><i style="color:var(--left-ink)">左</i><i style="color:var(--right-ink)">右</i><i style="color:var(--accent-end)">◆ 強打</i>
+          <span id="transportOverviewState">全体</span>
+        </small>
+      </div>
+    </div>
+  </div>
+</section>
+<audio id="player" preload="metadata" hidden aria-hidden="true"></audio>
+<div class="studio">
+<details class="primary-panel" id="play-settings" aria-labelledby="soundTitle" open>
+<summary><h2 id="soundTitle">演奏を決める</h2></summary>
+<div class="play-shape"><div><div id="score-controls" class="quick-pair"></div><p id="scoreStatus" class="sub" aria-live="polite"></p></div><div id="main-output"></div></div>
+<div class="quick-snap"><div id="quick-finish" class="quick-ends"></div><p id="finishSummary" aria-live="polite"></p></div>
+</details>
+<details class="primary-panel plate" id="plate-settings" aria-labelledby="sideTitle" open>
+<summary><h2 id="sideTitle">マレットと打点</h2></summary>
+<div class="plate-layout">
+<div class="plate-diagram">
+<svg id="diagram" viewBox="0 0 540 170" role="img" aria-label="シンバルの断面の模式図。カップの大きさに合わせて中央の形が変わります。青い丸と朱色の菱形は左右の打点です。">
+<defs><linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9bd79"/><stop offset="1" stop-color="#96632f"/></linearGradient></defs>
+<path d="M270 12V128" fill="none" stroke="var(--graph-edge)" stroke-dasharray="3 5"/>
+<g id="plateShape"><path id="plateProfile" fill="url(#bronze)" stroke="#f0ce91" stroke-width="1.7"/></g>
+<line id="leftGuide" y1="31" y2="88" stroke="var(--blue)" stroke-opacity=".8" stroke-dasharray="2 4"/>
+<line id="rightGuide" y1="31" y2="88" stroke="var(--red)" stroke-opacity=".8" stroke-dasharray="2 4"/>
+<circle id="leftDot" cy="90" r="6" fill="var(--blue)" stroke="var(--graph)" stroke-width="2"/>
+<polygon id="rightDot" points="-7,0 0,-7 7,0 0,7" fill="var(--red)" stroke="var(--graph)" stroke-width="2"/>
+<text x="27" y="132" fill="var(--muted)" class="axis">左端</text><text x="270" y="132" fill="var(--muted)" text-anchor="middle" class="axis">中心</text><text x="513" y="132" fill="var(--muted)" text-anchor="end" class="axis">右端</text>
+<text id="sizeCaption" x="270" y="155" fill="var(--accent)" text-anchor="middle" class="label"></text>
+</svg>
+<p class="legend"><span><span style="color:var(--blue)" class="sym">●</span> 左手</span><span><span style="color:var(--red)" class="sym">◆</span> 右手</span><span id="sv-state"></span></p>
+
+</div>
+<div class="plate-mallet">
+<div id="quick-tone" class="quick-pair"></div>
+<details class="cymbal-pane" id="mallet-settings"><summary>マレットの詳細</summary><div id="mallet-detail"></div></details>
+</div>
+<details id="cymbal-settings"><summary>素材・シンバル</summary><div class="uploads">
+<label for="source" id="sourceLabel">ロールの素材</label><select id="source"><option value="builtin">内蔵 · 元のシンバル</option></select>
+<label for="file"><small>単発の音声を追加（WAV／AIFF、モノ／ステレオ、最大48 MB）</small></label>
+<input id="file" type="file" accept=".wav,.aif,.aiff,.aifc,audio/wav,audio/wave,audio/x-wav,audio/aiff,audio/x-aiff" multiple>
+<small id="sourceStatus" aria-live="polite">追加した音声はこのタブ内だけに読み込みます。</small>
+<small id="rollAccentStatus" class="source-note"></small><button id="review-accent-source" type="button">強打の素材を確認・変更</button></div>
+<h3>径・打点の詳細</h3><div id="positions"></div></details>
+</div>
+</details>
+</div>
+<details class="tuning" id="advanced-settings">
+<summary>詳細調整<span id="advanced-count" hidden></span></summary>
+<div class="tab-bar" role="tablist" aria-label="詳細調整">
+<button type="button" id="tab-roll" role="tab" aria-selected="true" aria-controls="more">ロールの進行</button>
+<button type="button" id="tab-accent" role="tab" aria-selected="false" aria-controls="accents" tabindex="-1">強打・フィルター</button>
+<button type="button" id="tab-resonance" role="tab" aria-selected="false" aria-controls="panel-resonance" tabindex="-1">余韻・板の響き</button>
+</div>
+<section class="tab-panel" id="more" role="tabpanel" aria-labelledby="tab-roll" tabindex="0"><div class="panel-grid">
+<div class="panel-block"><h3>ロールのつながり・速度</h3><div id="time-controls"></div></div>
+<div class="panel-block"><div id="force-panel"><h3>打つ強さ</h3><div id="force-controls"></div></div><p id="timingNote" class="sub"></p>
+<svg class="plan" viewBox="0 0 280 89" role="img" aria-label="ロールの進行。青はつながり、黄は速度、紫は強さ。">
+<path d="M18 10V65H262" stroke="var(--graph-edge)" fill="none"/><path id="blendCurve" stroke="var(--blue)" stroke-width="2" fill="none"/><path id="speedCurve" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 2" fill="none"/>
+<path id="strengthCurve" stroke="var(--purple)" stroke-width="2" stroke-dasharray="1 3" fill="none"/>
+<line id="stopPlan" x1="262" x2="262" y1="10" y2="65" stroke="var(--red)" stroke-dasharray="3 3"/>
+<circle id="arrivalDot" cx="262" cy="25" r="4" fill="var(--accent)"/>
+<text x="18" y="80" font-size="11" fill="var(--muted)">開始</text><text id="planTime" x="262" y="80" font-size="11" text-anchor="end" fill="var(--red)"></text></svg><small id="speedLegend"></small>
+</div></div></section>
+<section class="tab-panel" id="accents" role="tabpanel" aria-labelledby="tab-accent" tabindex="0" hidden><div class="panel-grid">
+<div class="panel-block"><div id="finish-fine"></div>
+<h3>途中の強打と音量</h3><div id="sfz-controls"></div><p id="accentRangeStatus" aria-live="polite"></p>
+<label for="sfz-source" id="sfzSourceLabel">強打に使う素材</label><select id="sfz-source" aria-describedby="accentSourceStatus accentSourceHelp">
+<option value="builtin">内蔵の強打録音（ff）</option><option value="same">ロールの素材を使う</option>
+</select><small id="accentSourceStatus" class="source-note" aria-live="polite"></small>
+<small id="accentSourceHelp" class="source-note">指定拍と打ち止めに同じ素材を使います。ロールと同じ音にするには「ロールの素材を使う」を選び、「波形を生成」を押してください。別の音声ファイル（WAV／AIFF）は「マレットと打点 → 素材・シンバル」から追加できます。</small>
+</div><div class="panel-block"><h3>強打にだけかかるフィルター</h3>
+<svg id="filterPlot" viewBox="0 0 350 123" role="img" aria-labelledby="filterPlotTitle filterCaption">
+<title id="filterPlotTitle">強打HPFとLPFの合成周波数特性</title>
+<g id="filterGrid"></g><path id="filterCuts" stroke="var(--graph-unit)" stroke-dasharray="3 3" fill="none"/>
+<path id="filterCurve" stroke="var(--accent)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+</svg><small id="filterCaption"></small><div id="accent-filter"></div>
+</div></div></section>
+<section class="tab-panel" id="panel-resonance" role="tabpanel" aria-labelledby="tab-resonance" tabindex="0" hidden><div class="panel-grid">
+<div class="panel-block"><h3>余韻・共鳴</h3><div id="res-controls"></div></div>
+<div class="panel-block"><h3>音色</h3><div id="tone-controls"></div></div>
+<div class="panel-block"><h3>板の動き</h3><div id="plate-controls"></div></div>
+</div></section>
+</details>
+<section class="analysis" aria-labelledby="fftTitle">
+<h2 id="fftTitle">生成音の時間変化</h2>
+<p id="staleChart" class="stale-chart" hidden>未生成の変更あり。グラフは前回の音です。</p>
+<p class="sub">横はWAVの秒数と拍数。左は周波数、右はRMSの音量。クリックで再生位置を移動できます。時間を拡大するには下のボタン、またはグラフ上で Option／Alt＋スクロール。</p>
+<fieldset id="analysisLayers"><legend>グラフに重ねる情報</legend>
+<label class="toggle-label legend-fft"><input id="layerFft" type="checkbox" class="toggle" role="switch" checked>実際の音（FFT）</label>
+<label class="toggle-label legend-mode"><input id="layerModes" type="checkbox" class="toggle" role="switch">内部の共鳴モード</label>
+<label class="toggle-label legend-rms"><input id="layerRms" type="checkbox" class="toggle" role="switch">音量（RMS）</label>
+<label class="toggle-label legend-taps"><input id="layerStrikes" type="checkbox" class="toggle" role="switch">ロールの進行</label>
+<label class="toggle-label legend-wave"><input id="layerWave" type="checkbox" class="toggle" role="switch"><span id="wave-format">WAV波形 · 16-bit PCM</span></label>
+<label class="toggle-label legend-spread"><input id="layerSpread" type="checkbox" class="toggle" role="switch">響きの広がり</label>
+</fieldset>
+<div id="chartOptions" class="chart-controls">
+<span id="fftControls"><label for="fftRange">FFTの色</label><select id="fftRange"><option value="80">標準 −100〜−20 dBFS</option><option value="105">余韻 −125〜−20 dBFS</option><option value="55">明るい成分 −75〜−20 dBFS</option></select><span class="legendbar" aria-hidden="true"></span></span>
+<span id="modeChoice" hidden><label for="modeSelect">モード</label><select id="modeSelect"></select><label for="modeRange">明るさの範囲</label><select id="modeRange"><option value="65">−65〜0 dB（相対）</option><option value="90">−90〜0 dB（相対）</option><option value="45">−45〜0 dB（相対）</option></select></span>
+<span id="rmsControls" hidden><label for="rmsRange">RMSの縦軸（右）</label><select id="rmsRange"><option value="72">−72〜0 dBFS</option><option value="100">−100〜0 dBFS</option><option value="120">−120〜0 dBFS</option></select></span>
+</div>
+<div class="graph-tools" aria-label="時間軸の拡大と移動">
+<button type="button" id="zoomIn" disabled>＋ 拡大</button><button type="button" id="zoomOut" disabled>－ 縮小</button>
+<button type="button" id="zoomPrev" aria-label="前の時間へ移動" disabled>◀</button><button type="button" id="zoomNext" aria-label="後の時間へ移動" disabled>▶</button>
+<button type="button" id="zoomAll" disabled>全体</button><span id="zoomLabel" role="status">全体表示</span>
+</div>
+<div class="chart" id="fftChart" aria-label="FFT、内部の共鳴モード、RMS、打撃時刻、ステレオWAV波形と響きの広がりを表示する時間グラフ。周波数は左、RMSは右。">
+<canvas id="fftCanvas" aria-hidden="true"></canvas>
+<svg id="fftOverlay" viewBox="0 0 900 344" preserveAspectRatio="none" aria-hidden="true">
+<defs><clipPath id="chartDataClip"><rect id="chartDataBounds"/></clipPath><clipPath id="chartLaneClip"><rect id="chartLaneBounds"/></clipPath><clipPath id="chartWaveClip"><rect id="chartWaveBounds"/></clipPath><clipPath id="chartSpreadClip"><rect id="chartSpreadBounds"/></clipPath></defs>
+<g id="fftAxes"></g><g clip-path="url(#chartDataClip)"><g id="modeTracks"></g><g id="rmsTrack"></g></g><g id="strikeTrack" clip-path="url(#chartLaneClip)"></g><g id="waveTrack" clip-path="url(#chartWaveClip)"></g><g id="spreadTrack" clip-path="url(#chartSpreadClip)"></g><g id="fftMarks"></g><line id="inspectHead" stroke="var(--graph-inspect)" stroke-opacity=".55" stroke-dasharray="2 3" visibility="hidden"/><line id="playhead" y1="18" y2="306" stroke="var(--graph-head)" stroke-width="1.4" visibility="hidden"/>
+</svg><div id="graphHitArea" aria-hidden="true"></div><div id="strikeHitArea" aria-hidden="true" hidden></div><div id="waveHitArea" aria-hidden="true" hidden></div><div id="spreadHitArea" aria-hidden="true" hidden></div>
+</div>
+<p id="spreadLegend" hidden><small>
+高：3–16 kHz／中：700 Hz–3 kHz／低：80–700 Hz。集中 0% <span class="spread-scale" aria-hidden="true"></span> 分散 100%。<br>
+各帯域の中で、FFTのエネルギーが少数の周波数に集中すると暗く、均等に広がると明るくなります。帯域RMSが −70 dBFS 未満なら空欄です。音量・倍音の数・カオスの強さを示すものではありません。
+</small></p>
+<p id="waveLegend" hidden><small><span style="color:var(--wave-ink)">L 左</span>　<span style="color:var(--wave2-ink)">R 右</span>　書き出しWAVの振幅（各段とも −1〜＋1、読み取り値は選択した書き出し形式）。拡大すると1サンプルずつ表示します。</small></p>
+<p id="strikeLegend" hidden><small><span style="color:var(--left-ink)">■ 左手</span>　<span style="color:var(--right-ink)">■ 右手</span>　<span style="color:var(--accent-end)">◆ 強打</span>　バーの高さは実効打撃強度。間隔は実際の着打間隔です。</small></p>
+<p id="modeControls" class="sub" hidden><small>共鳴モードの明るさは、この生成結果の内部モード最大値を 0 dB とした相対値です。録音・共通EQ・出力保護・最後の消音は含みません。単独選択時は主振動子が金、副振動子が水色です。</small></p>
+<div id="fftReadout" class="sub">
+<p id="readoutHelp">生成した音を解析すると、ここに結果を表示します。</p>
+<dl id="readoutRows" aria-label="カーソル時刻の解析値" hidden></dl>
+</div>
+<ul id="fftEvents" aria-label="スペクトログラムの時間マーカー"></ul>
+<small id="fftDetails">FFT 4,096点、Hann窓（約85 ms）、通常は20 ms間隔（長いWAVでは表示間隔を広げます）、L/Rのパワー平均。色は各表示帯域のピーク。Highの目印はブースト係数が設定最大の10%に初めて届いた点で、オン・オフ境界ではありません。</small>
+</section>
+
+<section style="margin-top:15px" aria-labelledby="presetTitle"><h2 id="presetTitle">設定プリセット</h2>
+<div id="factory-preset-row" class="flex" hidden><label for="factory-preset">Factory Preset</label>
+<select id="factory-preset"><option value="">選択…</option><option value="builtin">VCSL-Cym1（標準）</option><option value="vcsl-cym2">VCSL-Cym2（強打が明るめ）</option></select></div>
+<div class="flex"><button id="preset-save">JSONを保存</button><button id="preset-open">JSONを読み込む</button>
+<button id="reset">初期値に戻す</button>
+<input id="preset-file" type="file" accept=".json,application/json" hidden></div>
+<small id="presetStatus" aria-live="polite">外部WAVは埋め込みません。同じWAVを選ぶと復元できます。</small>
+</section>
+<section class="export-panel" aria-labelledby="exportTitle">
+  <h2 id="exportTitle">書き出し</h2>
+  <div class="flex export-actions"><label class="wav-format">WAV形式 <select id="wav-format"><option value="16">16-bit PCM</option><option value="24">24-bit PCM</option><option value="32">32-bit float</option></select></label><button id="save">WAV</button><button id="saveMidi">MIDI</button></div>
+  <p id="output-protection" class="output-protection" role="status" aria-label="書き出す音の出力保護">
+    <span id="protection-state">出力保護：未生成</span><span id="protection-reduction">最大減衰　未計測</span>
+    <span id="output-sample-peak">最終サンプルピーク（WAV変換前） 未計測</span>
+  </p>
+</section>
+<footer><small>Spaceで再生／一時停止、⌘／Ctrl＋Enterで波形を生成。ダイヤルは上下ドラッグ（Shift で微調整）。Tabで選んで矢印キー。赤い印は工場既定値で、ダブルクリック・ダブルタップ、またはフォーカスして Delete／Backspace で、その項目だけ戻せます。インストール・通信は不要。インチ値はモデル上の目安です。ステレオWAVを書き出します。AU/VST3は更新していません。%%HELP_FOOTER%%</small><small id="engine-version">DSP エンジン %%ENGINE_VERSION%%</small><small id="output-license">書き出したWAV・MIDIは当プロジェクトが許諾できる範囲で、クレジット表記なしで楽曲・映像に使用できます（商用可）。持ち込み素材には元の利用条件が適用されます。詳細は配布物の権利表記を参照してください。</small></footer>
+</main>
+<script>globalThis.kinokoBoot?.lock();</script>
+<!-- One engine registry for the page and its offline Worker. -->
+<script type="text/plain" id="engineSource">%%ENGINE%%</script>
+<script type="text/plain" id="renderWorker">%%WORKER%%</script>
+<script>
+document.currentScript.before(Object.assign(document.createElement('script'),{
+  textContent:document.getElementById('engineSource').textContent
+}));
+%%SPECTRO_UI%%
+// The same bundled scripts run under file://, without fetch.
+const bankClip='%%BANK%%';
+const factorySamples=%%FACTORY_SAMPLES%%;
+</script>
+<script>
+const kinokoArt=Object.freeze({
+  still:'data:image/png;base64,%%KINOKO_STILL%%',
+  rightArm:'data:image/png;base64,%%KINOKO_RIGHT_ARM%%',
+  leftArm:'data:image/png;base64,%%KINOKO_LEFT_ARM%%',
+  body:'data:image/png;base64,%%KINOKO_BODY%%',
+  cymbal:'data:image/png;base64,%%KINOKO_CYMBAL%%'
+});
+%%KINOKO_PLAYER%%
+</script>
+<script>%%APP%%</script>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kinoko Studio のヘルプ「設定の説明」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kinoko Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="設定の説明 · Kinoko Studio ヘルプ">
+<meta property="og:description" content="Kinoko Studio のヘルプ「設定の説明」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:url" content="https://aho1go.github.io/kinoko-studio/help/settings.html">
+<meta property="og:image" content="https://aho1go.github.io/kinoko-studio/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>設定の説明 · Kinoko Studio ヘルプ</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--text:#24211d;--muted:#6a655d;--edge:#dcd8cf;--link:#006569;
+ --accent:#795700;--kinoko:#805400;--studio:#755044;--code:#ebe7de}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--panel:#1a1b1f;--text:#f2f0ea;--muted:#b6b8be;--edge:#34363d;--link:#8ce1e2;
+ --accent:#fed452;--kinoko:#fed452;--studio:#f4e0d4;--code:#26282e}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:20px 16px 64px}a{color:var(--link)}
+.help-head{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;width:fit-content}
+.help-head img{width:44px;height:44px;border-radius:10px;flex:none}
+.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;line-height:1.15}
+.wordmark .k{color:var(--kinoko)}.wordmark .s{color:var(--studio)}
+.wordmark small{display:block;font-size:.74rem;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+nav{color:var(--muted);font-size:.9rem;margin:.9rem 0 1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--edge)}
+h1,h2,h3{line-height:1.35}h1{font-size:1.65rem;margin:.4em 0 .5em}
+h2{color:var(--accent);font-size:1.2rem;margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--edge)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:.94rem}
+th,td{border:1px solid var(--edge);padding:.35em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650}
+code{font:.92em ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:4px}
+pre{overflow:auto;padding:.8em;background:var(--code);border-radius:6px}pre code{padding:0;background:none}
+img{max-width:100%;height:auto}
+</style>
+<main>
+<a class="help-head" href="../"><img src="../kinoko-icon.png" width="44" height="44" alt=""><span class="wordmark"><span class="k">Kinoko</span> <span class="s">Studio</span><small>ヘルプ</small></span></a>
+<nav><a href="../">Kinoko Studio を開く</a>　・　<a href="../credits.html">ライセンスとクレジット</a></nav>
+<h1 id="top">設定の説明</h1>
+<p>画面の見出しの順に、各項目が音をどう変えるかをまとめます。どの項目も、赤い印が工場既定値で、ダブルクリック（ダブルタップ）で戻せます（<a href="basics.html#changed">基本の使い方</a>）。値を変えたら、<strong>波形を生成</strong> を押して聴いてください。</p>
+<p>「マレット」や「シンバル径」などは、ひとつの録音から音の違いを作る近似です。実物の楽器を測った値ではありません。</p>
+<h2 id="play">演奏を決める</h2>
+<p>ロールの骨組みと、全体の出力レベルを決めます。</p>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>テンポ</td><td>40〜240 BPM</td><td>四分音符を1拍とします。</td></tr><tr><td>ロールの長さ</td><td>0〜16 拍</td><td>0.5拍＝八分音符。0拍は単発。音源WAVの長さには依存しません。</td></tr><tr><td>出力レベル</td><td>-36〜0 dB</td><td>音色比較では固定がおすすめ。</td></tr></tbody></table>
+<p><strong>最後の強打</strong> と <strong>最後のつなぎ方</strong> もここにあります。説明は <a href="#accent">強打・フィルター</a> を見てください。</p>
+<h2 id="mallet">マレットと打点</h2>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>マレット</td><td>Soft／Mid／Hard</td><td>Soft / Mid / Hard。ひとつの録音から打撃と明るさを変える近似。</td></tr></tbody></table>
+<h3 id="mallet-detail">マレットの詳細</h3>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>マレットの巻き材</td><td>毛糸／コード／フェルト</td><td>同じ実録音から接触音と減衰を変える近似。硬さとは別に選びます。</td></tr><tr><td>弱音の押し込み</td><td>0〜100 %</td><td>弱打で接触を長めにして、高域を丸め、低い響きを残します。強くなると自然に抜けます。</td></tr><tr><td>強打時の芯</td><td>0〜100 %</td><td>強打だけ、マレットの芯の硬さが出るように、立ち上がりと明るさを変えます。</td></tr><tr><td>Soft Roundness</td><td>0〜160 %</td><td>100%を超えると、弱打の高域をさらに丸めます。既定72%。</td></tr></tbody></table>
+<h3 id="cymbal">素材・シンバル</h3>
+<p>ロールに使う素材（録音）を選びます。詳しくは <a href="sources.html">素材（音源）</a> を見てください。</p>
+<h3 id="position">径・打点の詳細</h3>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>中心 / 単発・強打の打点</td><td>左 100%〜中心〜右 100%</td><td>左右対称のときの中心。単発・強打のMIDIノートにも使います。</td></tr><tr><td>左右を中心から同じ距離にする</td><td>オン／オフ</td><td>チェックを外すと左手と右手の打点を別々に動かせます。</td></tr><tr><td>中心からの距離</td><td>0〜100 %</td><td>端に近いところでは、両方が板に収まる距離に揃えます。</td></tr><tr><td>左手の打点</td><td>左 100%〜中心〜右 100%</td><td>左手を板のどちら側にも移動できます。</td></tr><tr><td>右手の打点</td><td>左 100%〜中心〜右 100%</td><td>右手を板のどちら側にも移動できます。</td></tr><tr><td>シンバル径の目安</td><td>16〜24 インチ</td><td>大きいほど音が低くなります。同じ録音を使う近似です。</td></tr><tr><td>カップの大きさ：小 ↔ 大</td><td>小 −50〜大 50</td><td>ベル（カップ）の大小による音色を近似します。実寸ではなく、径とは別の設定です。</td></tr><tr><td>素材と共鳴の音程を連動</td><td>オン／オフ</td><td>オンは径による音程変化を録音と共鳴で揃えます。オフは従来の別々の変化。20インチでは同じです。</td></tr></tbody></table>
+<h2 id="advanced">詳細調整</h2>
+<p>「詳細調整」には3つのタブがあります。閉じているときは、既定値から変えた項目の件数が見出しの横に出ます。</p>
+<h3 id="roll">ロールの進行</h3>
+<h4 id="roll-blend">ロールのつながり・速度</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>Roll Blend：開始</td><td>0〜100 %</td><td>小さいほど一打ずつ、大きいほど滑らか。</td></tr><tr><td>Roll Blend：終了</td><td>0〜100 %</td><td>ロールの後半で使うつながり。</td></tr><tr><td>Blendの変化を始める拍</td><td>0〜16 拍</td><td>その拍までは開始値を保ちます。</td></tr><tr><td>Blendの終了値に届く拍</td><td>0〜16 拍</td><td>打ち始めから数えます。開始拍より前を指定すると開始拍で切り替わります。</td></tr><tr><td>単発の強さ</td><td>1〜126</td><td>ロールが0拍のときに使うベロシティ。</td></tr><tr><td>連打の速さ：開始</td><td>5〜25 打/秒</td><td>左右合計。ロールを打ち始めたときの速さ。</td></tr><tr><td>連打の速さ：終了</td><td>5〜25 打/秒</td><td>左右合計。打ち止めの位置に向けて直線で変化します。</td></tr></tbody></table>
+<h4 id="strength">打つ強さ</h4>
+<p>ベロシティは 1〜126 です。音量だけでなく、高域や共鳴の励起も変わります。</p>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>開始の強さ</td><td>1〜126</td><td>最初の一打のベロシティ。音量だけでなく高域や共鳴の励起も変わります。</td></tr><tr><td>到達時の強さ</td><td>1〜126</td><td>到達拍から打ち止めまではこの強さ。開始値より下げればデクレッシェンド。</td></tr><tr><td>強さの到達拍</td><td>0〜16 拍</td><td>打ち始めから数えます。0拍なら最初から到達時の強さ。演奏が短い場合は打ち止めが上限。</td></tr></tbody></table>
+<h3 id="accent">強打・フィルター</h3>
+<p>強打には2種類あります。ロールの最後に入れる <strong>最後の強打</strong> と、途中の好きな拍に入れる <strong>指定した拍の強打</strong> です。どちらも、強打用の素材（録音）を重ねます。</p>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>最後の強打</td><td>オン／オフ</td><td>指定拍の強打とは別にオンにできます。</td></tr><tr><td>最後のつなぎ方</td><td>重ねる（従来）／板につなげる</td><td>「板につなげる」は直前に間を作り、強打を同じ板の揺れに反映します。</td></tr><tr><td>最後の一打の前の間</td><td>0〜80 ms</td><td>この幅の中の通常打を外します。0で通常打を間引きません。</td></tr><tr><td>強打後の板の揺れ</td><td>0〜100 %</td><td>強打がすでに揺れている板に加える力。0で追加なし。</td></tr></tbody></table>
+<h4 id="accent-mid">途中の強打と音量</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>指定した拍に強打を入れる</td><td>オン／オフ</td><td>通常のロールはそのまま。選んだ拍に録音の打音を1つ重ねます。</td></tr><tr><td>強打を入れる拍</td><td>0〜16 拍</td><td>0拍は最初。ロールの範囲外では鳴らしません。打ち止めと同じ拍なら強打は1回だけ。</td></tr><tr><td>強打WAVの音量</td><td>-42〜0 dB</td><td>指定拍と打ち止めの強打に共通。</td></tr><tr><td>強打を共鳴に送る量</td><td>0〜100 %</td><td>0%は録音を重ねるだけ。上げると打音の頭が板の共鳴を励起し、その後の響きにも効きます。</td></tr><tr><td>強打をその後のロールで抑える</td><td>0〜100 %</td><td>0拍目や途中の強打の余韻を、続くマレットの接触で段々抑えます。上げるほど高域が先に静まります。</td></tr><tr><td>強打WAVの高域余韻をつなぐ</td><td>オン／オフ</td><td>素材が切れる直前の中高域から明るさと減り方を推定し、最後の強打の余韻だけを補います。消音時は無効。</td></tr></tbody></table>
+<p><strong>強打に使う素材</strong> で、強打の録音を選びます。指定拍と打ち止めの両方に同じ素材を使います。ロールと同じ音にするには「ロールの素材を使う」を選んでください（<a href="sources.html#roll-accent">素材</a>）。</p>
+<h4 id="accent-filter">強打にだけかかるフィルター</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>HPF：低域をカット</td><td>オフ〜12,000 Hz</td><td>一番左はオフ。上げるほど強打の低域を削ります。</td></tr><tr><td>LPF：高域をカット</td><td>オフ〜20,000 Hz</td><td>一番左はオフ。下げると強打の高域を丸めます。</td></tr><tr><td>HPFのQ</td><td>0.35〜4</td><td>0.707が標準。上げるとカット付近に山ができます。フィルターがオフのときは無効。</td></tr><tr><td>LPFのQ</td><td>0.35〜4</td><td>0.707が標準。上げるとカット付近が強く鳴ります。フィルターがオフのときは無効。</td></tr></tbody></table>
+<h3 id="resonance">余韻・板の響き</h3>
+<h4 id="tail">余韻・共鳴</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>余韻の長さ</td><td>0.45〜2.6 ×</td><td>1.00が前の長さ。打ち止め後の共鳴を短く／長くします。強打WAV自体の長さは変わりません。</td></tr><tr><td>打ち止め後の止め方</td><td>自然に響かせる／マレットで徐々に止める／すぐ止める</td><td>自然に響かせる／マレットで徐々に止める（約0.75秒）／すぐ止める（約45 ms）。</td></tr><tr><td>素材の余韻を残す</td><td>オン／オフ</td><td>自然に響かせるとき、打ち止め直前の通常打の録音を少し長く残します。長めの単打WAVで効果が出やすく、強打の余韻補完とは別です。</td></tr><tr><td>共鳴のずれ幅</td><td>0〜100 %</td><td>下げると共鳴の位置が固定に近づきます。</td></tr><tr><td>胴鳴りの下</td><td>0〜100 %</td><td>足される共鳴の620 Hz付近より下だけを調整。</td></tr><tr><td>共鳴の量</td><td>0〜100 %</td><td>ロールに混ぜる共鳴全体。0なら板の基本音だけ。</td></tr><tr><td>余韻のHigh：金属光沢</td><td>0〜18 dB</td><td>内蔵・20インチでは主に約2.4〜5.3 kHzの共鳴を強めます。超高域を足すEQではありません。</td></tr></tbody></table>
+<h4 id="tone">音色</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>Roll Shimmer</td><td>0〜100 %</td><td>ロール中の中高域。余韻のHighとは別。</td></tr><tr><td>Variation</td><td>0〜100 %</td><td>連打の一打ごとの音色差。</td></tr><tr><td>Bloom Memory</td><td>0〜100 %</td><td>ロール中の明るさの残り方。</td></tr></tbody></table>
+<h4 id="plate">板の動き</h4>
+<table><thead><tr><th>項目</th><th>範囲</th><th>内容</th></tr></thead><tbody><tr><td>Plate Body</td><td>0〜100 %</td><td>板の低〜中低域の厚さ。</td></tr><tr><td>Body Swell</td><td>0〜100 %</td><td>板がうねる深さ。</td></tr><tr><td>Strike Width</td><td>0〜100 %</td><td>左右の打点をステレオに出す量。</td></tr><tr><td>Contact Damping</td><td>0〜100 %</td><td>次の打撃が前の振動を吸う量。</td></tr><tr><td>Rocking</td><td>0〜100 %</td><td>板の傾きによるタイミングと強さの差。</td></tr></tbody></table>
+</main>

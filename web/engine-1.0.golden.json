@@ -1,0 +1,47 @@
+{
+  "engine": "1.0",
+  "sampleRate": 48000,
+  "bankSha256": "e3f22f7df05a2ea87d61d88223a3fea02730076624adb4666874ed50e4f5e418",
+  "cases": {
+    "default-roll": {
+      "frames": 476160,
+      "wavFloat32": "3d182afcf3d34dc8fb729c5f5e95078afe0c5ca96b6c7fc3d196114d64c44717"
+    },
+    "single-strike": {
+      "frames": 308160,
+      "wavFloat32": "90bfaf1b45306d37546e281513486ee772f49416c127da273563f4e561570957"
+    },
+    "final-accent": {
+      "frames": 476160,
+      "wavFloat32": "89b81777acb97ea91c77c68cfdfacce2a06bbaaea523263a9942c52fe9fdeade"
+    },
+    "early-accent": {
+      "frames": 596160,
+      "wavFloat32": "dbf6c4a838bbf25f1c3730389f4630dcf55ac6e246b23f66a4f8e3b2aa670173"
+    },
+    "external-roll-and-accent": {
+      "frames": 476160,
+      "wavFloat32": "06a6aeb482eb9eb8af9e4c3c2e8137b7bfdb9fa2ab7374754628d65f25e20997"
+    },
+    "soft-damp": {
+      "frames": 272160,
+      "wavFloat32": "d85b55a9b4c60e777d18ec6481b83624c5b8eae47b716b53c9c75710fb7cded6"
+    },
+    "choke": {
+      "frames": 224160,
+      "wavFloat32": "6f0e0dd5f6dff79723009d69e25ce78ba32ff29db1200bca472e0c9c9e5947bc"
+    },
+    "long-tail": {
+      "frames": 776161,
+      "wavFloat32": "a942fec6bfbff45e9287feb48c1250e38f3ce1e5c4318ff21f5b443434b961f3"
+    },
+    "slowing-diminuendo": {
+      "frames": 520371,
+      "wavFloat32": "fc90fc7488a049bd1211735a5c2198737b01b0e1775e0bfc42551df292730000"
+    },
+    "bell-and-mallet": {
+      "frames": 476160,
+      "wavFloat32": "df5be1499f0944d43395bb00f4f88aba0ab663e070b86e70fbf37971cb656310"
+    }
+  }
+}

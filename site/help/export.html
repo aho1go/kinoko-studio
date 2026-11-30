@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kinoko Studio のヘルプ「書き出し」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kinoko Studio">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="書き出し · Kinoko Studio ヘルプ">
+<meta property="og:description" content="Kinoko Studio のヘルプ「書き出し」のページです。サスペンデッド・シンバルのロールを、打ち始めから余韻まで作るブラウザの音源です。インストール不要で、オフラインでも使えます。WAV と MIDI を書き出せます。">
+<meta property="og:url" content="https://aho1go.github.io/kinoko-studio/help/export.html">
+<meta property="og:image" content="https://aho1go.github.io/kinoko-studio/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>書き出し · Kinoko Studio ヘルプ</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--text:#24211d;--muted:#6a655d;--edge:#dcd8cf;--link:#006569;
+ --accent:#795700;--kinoko:#805400;--studio:#755044;--code:#ebe7de}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--panel:#1a1b1f;--text:#f2f0ea;--muted:#b6b8be;--edge:#34363d;--link:#8ce1e2;
+ --accent:#fed452;--kinoko:#fed452;--studio:#f4e0d4;--code:#26282e}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:20px 16px 64px}a{color:var(--link)}
+.help-head{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;width:fit-content}
+.help-head img{width:44px;height:44px;border-radius:10px;flex:none}
+.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;line-height:1.15}
+.wordmark .k{color:var(--kinoko)}.wordmark .s{color:var(--studio)}
+.wordmark small{display:block;font-size:.74rem;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+nav{color:var(--muted);font-size:.9rem;margin:.9rem 0 1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--edge)}
+h1,h2,h3{line-height:1.35}h1{font-size:1.65rem;margin:.4em 0 .5em}
+h2{color:var(--accent);font-size:1.2rem;margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--edge)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:.94rem}
+th,td{border:1px solid var(--edge);padding:.35em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650}
+code{font:.92em ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:4px}
+pre{overflow:auto;padding:.8em;background:var(--code);border-radius:6px}pre code{padding:0;background:none}
+img{max-width:100%;height:auto}
+</style>
+<main>
+<a class="help-head" href="../"><img src="../kinoko-icon.png" width="44" height="44" alt=""><span class="wordmark"><span class="k">Kinoko</span> <span class="s">Studio</span><small>ヘルプ</small></span></a>
+<nav><a href="../">Kinoko Studio を開く</a>　・　<a href="../credits.html">ライセンスとクレジット</a></nav>
+<h1 id="top">書き出し</h1>
+<p>ページの最下部の「書き出し」から、生成した音を保存します。先に <strong>波形を生成</strong> してください。再生中に新しく生成した場合は、再生を止めて新しい音に切り替わってから書き出せます。</p>
+<h2 id="wav">WAV</h2>
+<p><strong>WAV形式</strong> を選んでから <strong>WAV</strong> を押します。どれも 48 kHz のステレオです。</p>
+<table><thead><tr><th>形式</th><th>内容</th></tr></thead><tbody><tr><td>16-bit PCM（既定）</td><td>もっとも一般的な形式</td></tr><tr><td>24-bit PCM</td><td>小さな余韻まで細かく残せます</td></tr><tr><td>32-bit float</td><td>合成した値をそのまま保存します</td></tr></tbody></table>
+<p>形式を変えても、生成し直す必要はありません。<strong>試聴音量</strong> は書き出す音量に影響しません。音量は「演奏を決める」の <strong>出力レベル</strong> で決まります。</p>
+<h2 id="midi">MIDI</h2>
+<p><strong>MIDI</strong> を押すと、ロールの各打撃と強打を MIDI ノートとして保存します。打点の位置がノート番号に、打つ強さがベロシティになります。ほかの音源で同じ演奏を鳴らしたいときに使えます。</p>
+<h2 id="protection">出力保護</h2>
+<p>極端な設定で音が大きくなりすぎたときだけ、ソフトクリップで振幅を抑えます（振幅 0.92 を超えたとき）。試聴欄の表示で状態が分かります。</p>
+<table><thead><tr><th>表示</th><th>意味</th></tr></thead><tbody><tr><td>出力保護：未作動／出力保護が作動</td><td>今聴いている音で、保護が働いたかどうか</td></tr><tr><td>最大減衰</td><td>共鳴の後と強打の後、それぞれでどれだけ抑えたか</td></tr><tr><td>最終サンプルピーク（WAV変換前）</td><td>書き出す前の音の最大振幅（dBFS。トゥルーピークではありません）</td></tr></tbody></table>
+<p>保護が働いたときは、<strong>出力レベル</strong> や <strong>強打WAVの音量</strong> を下げると、元の形のまま書き出せます。</p>
+</main>

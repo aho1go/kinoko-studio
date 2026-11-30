@@ -1,0 +1,13 @@
+out/
+build*/
+assets-local/
+*.bin
+*.wav
+*.aiff
+*.mp3
+*.mid
+*.zip
+*.component/
+*.vst3/
+__pycache__/
+.DS_Store
