@@ -1,4 +1,4 @@
-# 共鳴モード表の候補（#116）
+# 共鳴モード表の再現と検証
 
 内蔵素材の VCSL-Cym1／Cym2（CC0）の mp の単打から、`tools/fit-modes.cjs` で作った共鳴モード表です。各行は `[周波数 Hz, 時定数 tau, 励振の重み w, 揺れの向き pull]` で、エンジンの `modes` と同じ形です。
 
@@ -19,7 +19,7 @@ python3 tools/prepare-vcsl.py --set cym1 --source-dir /tmp/vcsl/src-cym1 --outpu
 node tools/fit-modes.cjs /tmp/vcsl/src-cym1/susCymb1_hit_mp1.wav --name VCSL-Cym1 --check tools/modes/vcsl-cym1.fit-v1.json
 ```
 
-CI（`preview.yml`）は、検証済みの VCSL の元 WAV から表を作り直し、ここに置いた表と一致することを毎回確かめます。CPU による `Math.*` の最後の桁の違い（#103）で丸めが変わる場合に備えて、保存した桁の1単位までの差は許容します。
+`--check` は、検証済みの元 WAV から再計算した値と、保存済みの表を比較します。CPU による `Math.*` の丸めの差を考慮し、保存した桁の1単位までの差を許容します。
 
 ## 作り方（`fit: v1`）
 
