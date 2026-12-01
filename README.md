@@ -4,8 +4,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://aho1go.github.io/kinoko-studio/"><strong>ブラウザで開く（公開先）</strong></a>
-  · <a href="https://github.com/aho1go/kinoko-studio/releases/latest/download/Kinoko-Studio.zip">開発者向け ZIP（閲覧権限が必要）</a>
+  <a href="https://aho1go.github.io/kinoko-studio/"><strong>ブラウザで開く</strong></a>
+  · <a href="https://github.com/aho1go/kinoko-studio/releases/latest/download/Kinoko-Studio.zip">オフライン版をダウンロード（ZIP）</a>
   · <a href="#使い方">使い方</a>
   · <a href="#開発">開発</a>
 </p>
@@ -19,7 +19,7 @@
 
 ## 使い方
 
-**0.2 は最初の一般公開向けの版です。** 内蔵の VCSL-Cym1／Cym2 と、同じ録音から作り直した共鳴モード表を使います。確定済みの DSP 1.0 は変更していません。Pages に、操作・素材・解析・書き出しを説明する[ヘルプ](https://aho1go.github.io/kinoko-studio/help/)を同梱します。
+**0.2 は最初の一般公開向けの版です。** 内蔵の VCSL-Cym1／Cym2 と、同じ録音から作り直した共鳴モード表を使います。操作・素材・解析・書き出しは[ヘルプ](https://aho1go.github.io/kinoko-studio/help/)を参照してください。
 
 1. [公開版](https://aho1go.github.io/kinoko-studio/)をブラウザで開きます。同じ版の[単体HTML](https://aho1go.github.io/kinoko-studio/Kinoko-Studio.html)を保存すれば、オフラインでも使えます。
 2. テンポ、ロールの長さ、マレットと打点を決めて **波形を生成 → 再生**。設定を変えた音は、もう一度生成してから聴けます。A/B では違う設定を聴き比べられます。
@@ -63,7 +63,7 @@ Factory Preset の **VCSL-Cym1**（標準）と **VCSL-Cym2**（明るめ）は�
 | [VCSL-Cym1](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%201) | `susCymb1_hit_mp1.wav`、`susCymb1_hit_fff1.wav` |
 | [VCSL-Cym2](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%202) | `susCymb2_hit_mp1.wav`、`susCymb2_hit_fff1.wav` |
 
-両方ともロールはmpの単打録音1本だけを使い、打撃の強さで別録音に切り替えません。強打はfffの別録音です。元WAVをそのまま格納し、アプリが48 kHzに変換します。ロールには先頭付近、強打には録音の余韻（最大30秒）を使います。CC0はこの録音素材についての表示です。録音はコミットせず、CIで固定コミットから取得しハッシュを照合します。ZIPには出典・加工・ハッシュと、上流のライセンス原文を同梱します。旧版の「内蔵」指定を含むJSONを読み込むと現行の既定音源が選ばれ、旧版と音色は一致しません。過去のReleaseを再配布してよいことを意味するものではありません。
+両方ともロールはmpの単打録音1本だけを使い、打撃の強さで別録音に切り替えません。強打はfffの別録音です。元WAVをそのまま格納し、アプリが48 kHzに変換します。ロールには先頭付近、強打には録音の余韻（最大30秒）を使います。CC0はこの録音素材についての表示です。ZIPには出典・加工・ハッシュと、上流のライセンス原文を同梱します。旧版の「内蔵」指定を含むJSONを読み込むと現行の既定音源が選ばれ、旧版と音色は一致しません。
 
 ## ライセンスと書き出し
 
@@ -73,4 +73,4 @@ Factory Preset の **VCSL-Cym1**（標準）と **VCSL-Cym2**（明るめ）は�
 
 ## 配布物の構成（SBOM）
 
-[最新版のRelease](https://github.com/aho1go/kinoko-studio/releases/latest)からZIPを取得できます。SBOM対応版では、ZIP内の `README.md` の末尾に、その版に含まれるコード・画像・音源バンクとハッシュが表で載っています。機械で照合する場合は同梱の `bom.json` を使ってください。
+[最新版のRelease](https://github.com/aho1go/kinoko-studio/releases/latest)からZIPを取得できます。ZIP内の `README.md` の末尾に、その版に含まれるコード・画像・音源バンクとハッシュが表で載っています。機械で照合する場合は同梱の `bom.json` を使ってください。
