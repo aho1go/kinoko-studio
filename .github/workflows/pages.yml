@@ -136,12 +136,27 @@ jobs:
           actual = digest(out / "Kinoko-Studio.html")
           if not re.fullmatch(r"[0-9a-f]{64}", expected) or actual != expected:
               fail("Stable HTML does not match the reviewed release manifest.")
+
+          # Adapt only the hosted landing page, after verifying the unmodified
+          # release inputs. The downloadable HTML and versioned pages stay intact.
+          landing = out / "index.html"
+          page = landing.read_bytes()
+          versioned_help = re.compile(
+              rb'(<a class="help-link" href=")https://aho1go\.github\.io/kinoko-studio/'
+              rb'(v/[0-9]+\.[0-9]+/help/)"'
+          )
+          matches = list(versioned_help.finditer(page))
+          if not matches or len({match[2] for match in matches}) != 1:
+              fail("Stable landing page must link to one versioned help directory.")
+          if not (out / matches[0][2].decode("ascii") / "index.html").is_file():
+              fail("The stable release's versioned help directory is missing.")
+          landing.write_bytes(versioned_help.sub(rb'\g<1>./help/"', page))
           PY
           {
             echo "### Kinoko Studio Pages artifact"
             echo "- main: \`$GITHUB_SHA\`"
             echo "- beta: \`$beta\`"
-            echo "- stable HTML SHA-256: \`$STABLE_HTML_SHA256\`"
+            echo "- verified stable release HTML SHA-256 (before adapting the landing page): \`$STABLE_HTML_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Pages artifact
