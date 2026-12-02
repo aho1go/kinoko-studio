@@ -46,8 +46,8 @@ img{max-width:100%;height:auto}
 <table><thead><tr><th>名前</th><th>内容</th></tr></thead><tbody><tr><td>VCSL-Cym1（標準）</td><td>Versilian Studios の Versilian Community Sample Library（VCSL）の「Suspended Cymbal 1」</td></tr><tr><td>VCSL-Cym2（明るい）</td><td>同じく「Suspended Cymbal 2」。強打が明るめ</td></tr></tbody></table>
 <ul><li>ロールには mp の単打録音を、強打には fff の別録音を使います。</li><li>どちらの録音も CC0 1.0（パブリックドメイン相当）です（<a href="license.html">ライセンスとクレジット</a>）。</li><li>「設定プリセット」の <strong>Factory Preset</strong> で選ぶと、素材と既定の設定をまとめて切り替えられます（<a href="presets.html#factory-preset">プリセット</a>）。</li></ul>
 <h2 id="import">手元の音声ファイルを使う</h2>
-<p>「素材・シンバル」の <strong>単発の音声を追加</strong> から、手元のファイルを読み込めます。</p>
-<ul><li>読み込んだファイルは、このタブの中だけで使います。どこにも送信しません。</li><li>ロールには、ファイルの先頭から最大4秒を使います。強打では、録音の余韻を最大30秒まで残します。</li><li>1つのファイルは最大 48 MB です。0.065 秒より短い音や、音が小さすぎる音は読み込めません。</li></ul>
+<p>「素材・シンバル」の <strong>単発の音声を追加</strong> から、手元のファイルを読み込めます。形式と容量の上限は追加欄に表示されます。「？」を開くと、音声の使われ方を確認できます。</p>
+<ul><li>読み込んだファイルは、このタブの中だけで使います。どこにも送信しません。</li><li>ロールには、打音の頭から最大4秒を使います。強打では、録音の余韻を最大30秒まで残します。</li><li>1つのファイルは最大 48 MB です。0.065 秒より短い音や、音が小さすぎる音は読み込めません。</li></ul>
 <h3 id="formats">読み込める形式</h3>
 <table><thead><tr><th>形式</th><th>対応</th></tr></thead><tbody><tr><td>WAV（RIFF/WAVE）</td><td>PCM 16／24／32-bit、32-bit float。モノラルかステレオ、8〜192 kHz</td></tr><tr><td>AIFF／AIFF-C</td><td>上と同じ範囲（非圧縮と float32）</td></tr><tr><td>MP3、AAC（M4A）、Ogg</td><td>読み込めません。シンバルの高い音と、打った瞬間の形が崩れるためです</td></tr><tr><td>FLAC、CAF</td><td>読み込めません。WAV か AIFF に変換してください</td></tr></tbody></table>
 <p>形式は拡張子ではなく、ファイルの中身で判断します。どのブラウザでも、同じファイルからは同じ音になります。</p>
