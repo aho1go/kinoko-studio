@@ -79,6 +79,9 @@ function synthesize(dry,drift=.63,deep=.28,amount=.72,highDb=0,stats=null,decayS
       boost=highScale*highEnv;
       if(analysis&&highEnv>=.10&&analysis.highAt==null)analysis.highAt=k/RATE;
     }
+    // #166: observation only, for the analysis re-run. Time, input level, stored plate energy,
+    // release contrast, resonance gain and High boost, every 10 ms. Nothing here feeds back.
+    if(analysis?.control&&k%480===0)analysis.control.push(k/RATE,e,Math.sqrt(stored),releaseContrast,amount*(.255+2.32*ramp),boost);
     let wl=0,wr=0;
     for(const m of objects){
       const x=m.c*m.x-m.s*m.y+m.j*mid;

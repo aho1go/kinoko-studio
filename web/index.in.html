@@ -356,6 +356,11 @@ label[data-changed=true]::before{content:'●';display:inline-block;margin-inlin
  #readoutRows dd{font-size:.81rem}
 }#playhead{vector-effect:non-scaling-stroke}
 .stale-chart{margin:0 0 6px;color:var(--accent);font-size:.83rem}
+.analysis-guide{margin:0 0 8px;font-size:.83rem;color:var(--muted)}
+.analysis-guide summary{cursor:pointer;width:fit-content;color:var(--text)}
+.analysis-guide dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:6px 0 0}
+.analysis-guide dt{font-weight:650}.analysis-guide dd{margin:0}
+@media (max-width:560px){.analysis-guide dl{grid-template-columns:minmax(0,1fr)}.analysis-guide dd{margin:0 0 4px}}
 .analysis[data-stale=true] .chart{opacity:.72}
 #fftChart[data-fft=false] #fftCanvas{opacity:0}
 #modeControls{padding-top:8px;font-size:.85rem}
@@ -590,7 +595,17 @@ label[data-changed=true]::before{content:'●';display:inline-block;margin-inlin
 <section class="analysis" aria-labelledby="fftTitle">
 <h2 id="fftTitle">生成音の時間変化</h2>
 <p id="staleChart" class="stale-chart" hidden>未生成の変更あり。グラフは前回の音です。</p>
-<p class="sub">横はWAVの秒数と拍数。左は周波数、右はRMSの音量。クリックで再生位置を移動できます。時間を拡大するには下のボタン、またはグラフ上で Option／Alt＋スクロール。</p>
+<p class="sub">クリック：再生位置を移動　／　Option（Alt）＋スクロール：時間を拡大</p>
+<details id="analysisGuide" class="analysis-guide"><summary>？ 解析の見方</summary>
+<dl>
+<dt>軸と操作</dt><dd>横はWAVの秒数と拍数。左は周波数、右はRMSの音量。クリックで再生位置を移動できます。時間を拡大するには下のボタン、またはグラフ上で Option／Alt＋スクロール。</dd>
+<dt>実際の音（FFT）</dt><dd>FFT 4,096点、Hann窓（約85 ms）、通常は20 ms間隔（長いWAVでは表示間隔を広げます）、L/Rのパワー平均。色は各表示帯域のピーク。Highの目印はブースト係数が設定最大の10%に初めて届いた点で、オン・オフ境界ではありません。</dd>
+<dt>内部の共鳴モード</dt><dd>共鳴モードの明るさは、この生成結果の内部モード最大値を 0 dB とした相対値です。録音・共通EQ・出力保護・最後の消音は含みません。単独選択時は主振動子が金、副振動子が水色です。</dd>
+<dt>ロールの進行</dt><dd>バーの高さは実効打撃強度。間隔は実際の着打間隔です。</dd>
+<dt>WAV波形</dt><dd>書き出しWAVの振幅（各段とも −1〜＋1、読み取り値は選択した書き出し形式）。拡大すると1サンプルずつ表示します。</dd>
+<dt>響きの広がり</dt><dd>高：3–16 kHz／中：700 Hz–3 kHz／低：80–700 Hz。集中 0%、分散 100%。各帯域の中で、FFTのエネルギーが少数の周波数に集中すると暗く、均等に広がると明るくなります。帯域RMSが −70 dBFS 未満なら空欄です。音量・倍音の数・カオスの強さを示すものではありません。</dd>
+</dl>
+</details>
 <fieldset id="analysisLayers"><legend>グラフに重ねる情報</legend>
 <label class="toggle-label legend-fft"><input id="layerFft" type="checkbox" class="toggle" role="switch" checked>実際の音（FFT）</label>
 <label class="toggle-label legend-mode"><input id="layerModes" type="checkbox" class="toggle" role="switch">内部の共鳴モード</label>
@@ -616,19 +631,15 @@ label[data-changed=true]::before{content:'●';display:inline-block;margin-inlin
 <g id="fftAxes"></g><g clip-path="url(#chartDataClip)"><g id="modeTracks"></g><g id="rmsTrack"></g></g><g id="strikeTrack" clip-path="url(#chartLaneClip)"></g><g id="waveTrack" clip-path="url(#chartWaveClip)"></g><g id="spreadTrack" clip-path="url(#chartSpreadClip)"></g><g id="fftMarks"></g><line id="inspectHead" stroke="var(--graph-inspect)" stroke-opacity=".55" stroke-dasharray="2 3" visibility="hidden"/><line id="playhead" y1="18" y2="306" stroke="var(--graph-head)" stroke-width="1.4" visibility="hidden"/>
 </svg><div id="graphHitArea" aria-hidden="true"></div><div id="strikeHitArea" aria-hidden="true" hidden></div><div id="waveHitArea" aria-hidden="true" hidden></div><div id="spreadHitArea" aria-hidden="true" hidden></div>
 </div>
-<p id="spreadLegend" hidden><small>
-高：3–16 kHz／中：700 Hz–3 kHz／低：80–700 Hz。集中 0% <span class="spread-scale" aria-hidden="true"></span> 分散 100%。<br>
-各帯域の中で、FFTのエネルギーが少数の周波数に集中すると暗く、均等に広がると明るくなります。帯域RMSが −70 dBFS 未満なら空欄です。音量・倍音の数・カオスの強さを示すものではありません。
-</small></p>
-<p id="waveLegend" hidden><small><span style="color:var(--wave-ink)">L 左</span>　<span style="color:var(--wave2-ink)">R 右</span>　書き出しWAVの振幅（各段とも −1〜＋1、読み取り値は選択した書き出し形式）。拡大すると1サンプルずつ表示します。</small></p>
-<p id="strikeLegend" hidden><small><span style="color:var(--left-ink)">■ 左手</span>　<span style="color:var(--right-ink)">■ 右手</span>　<span style="color:var(--accent-end)">◆ 強打</span>　バーの高さは実効打撃強度。間隔は実際の着打間隔です。</small></p>
-<p id="modeControls" class="sub" hidden><small>共鳴モードの明るさは、この生成結果の内部モード最大値を 0 dB とした相対値です。録音・共通EQ・出力保護・最後の消音は含みません。単独選択時は主振動子が金、副振動子が水色です。</small></p>
+<p id="spreadLegend" hidden><small>響きの広がり：暗＝集中 <span class="spread-scale" aria-hidden="true"></span> 明＝分散</small></p>
+<p id="waveLegend" hidden><small><span style="color:var(--wave-ink)">L 左</span>　<span style="color:var(--wave2-ink)">R 右</span></small></p>
+<p id="strikeLegend" hidden><small><span style="color:var(--left-ink)">■ 左手</span>　<span style="color:var(--right-ink)">■ 右手</span>　<span style="color:var(--accent-end)">◆ 強打</span></small></p>
+<p id="modeControls" class="sub" hidden><small>単独選択のとき：金＝主振動子、水色＝副振動子</small></p>
 <div id="fftReadout" class="sub">
 <p id="readoutHelp">生成した音を解析すると、ここに結果を表示します。</p>
 <dl id="readoutRows" aria-label="カーソル時刻の解析値" hidden></dl>
 </div>
 <ul id="fftEvents" aria-label="スペクトログラムの時間マーカー"></ul>
-<small id="fftDetails">FFT 4,096点、Hann窓（約85 ms）、通常は20 ms間隔（長いWAVでは表示間隔を広げます）、L/Rのパワー平均。色は各表示帯域のピーク。Highの目印はブースト係数が設定最大の10%に初めて届いた点で、オン・オフ境界ではありません。</small>
 </section>
 
 <section style="margin-top:15px" aria-labelledby="presetTitle"><h2 id="presetTitle">設定プリセット</h2>

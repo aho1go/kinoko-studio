@@ -3,6 +3,8 @@
   <img src="artwork/kinoko/readme-banner-dark.svg#gh-dark-mode-only" width="1280" alt="Kinoko Studio: Suspended Cymbal Roll Designer, Office A.H.O。金色のシンバルをかぶり、両手にマレットを持ったキノコのマスコット。">
 </h1>
 
+<p align="center"><strong>日本語</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <a href="https://aho1go.github.io/kinoko-studio/"><strong>ブラウザで開く</strong></a>
   · <a href="https://github.com/aho1go/kinoko-studio/releases/latest/download/Kinoko-Studio.zip">オフライン版をダウンロード（ZIP）</a>

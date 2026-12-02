@@ -116,12 +116,39 @@ if args.help_link:
         help_url = PAGES_URL + 'v/' + '.'.join(args.version.split('.')[:2]) + '/help/'
     else:
         parser.error('--help-link needs --channel beta or --version X.Y.Z')
+# Project links (#111, #133): Help, X and GitHub as small icon links, shown with the Help link.
+X_URL = 'https://x.com/aho1go'
+REPO_URL = 'https://github.com/aho1go/kinoko-studio'
+ICON_HELP = ('<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+             '<path d="M6.1 6.2a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+             '<circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>')
+ICON_X = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17'
+          'l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
+ICON_GITHUB = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59'
+               '.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53'
+               '.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15'
+               '-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92'
+               '.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38'
+               'A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
+NEW_TAB = '<span class="sr-only">（新しいタブで開きます）</span>'
 if help_url:
     link = (f'<a class="help-link" href="{help_url}" target="_blank" rel="noopener">ヘルプ'
-            '<span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開きます）</span></a>')
+            '<span aria-hidden="true">↗</span>' + NEW_TAB + '</a>')
+    header_links = ('<nav class="project-links" aria-label="関連リンク">'
+                    f'<a class="help-link" href="{help_url}" target="_blank" rel="noopener">{ICON_HELP}<span>ヘルプ</span>{NEW_TAB}</a>'
+                    f'<a class="icon-link" href="{X_URL}" target="_blank" rel="noopener" title="X（@aho1go）">{ICON_X}'
+                    f'<span class="sr-only">X（@aho1go）</span>{NEW_TAB}</a>'
+                    f'<a class="icon-link" href="{REPO_URL}" target="_blank" rel="noopener" title="GitHub のリポジトリ">{ICON_GITHUB}'
+                    f'<span class="sr-only">GitHub のリポジトリ</span>{NEW_TAB}</a></nav>')
     help_head = ('\n<style>.help-link{color:var(--muted);font-size:.77rem;white-space:nowrap}'
-                 '.help-link span[aria-hidden]{margin-inline-start:.15em}</style>')
-    help_header, help_footer = link, ' ' + link
+                 '.help-link span[aria-hidden]{margin-inline-start:.15em}'
+                 '.project-links{display:flex;align-items:center;gap:.2rem}'
+                 '.project-links a{display:inline-flex;align-items:center;gap:.3em;min-height:1.9rem;padding:0 .4rem;border-radius:6px;'
+                 'color:var(--muted);text-decoration:none}'
+                 '.project-links a:hover{color:var(--text);background:var(--button)}'
+                 '.project-links a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}'
+                 '.project-links svg{width:1rem;height:1rem;flex:none}.project-links .icon-link svg{width:.95rem;height:.95rem}</style>')
+    help_header, help_footer = header_links, ' ' + link
 else:
     help_head = help_header = help_footer = ''
 # Link previews (#125): absolute URLs, one shared card with no official logo (pages/share-card.png).
@@ -171,7 +198,7 @@ engine_api = (
     'RATE START defaults limit filterCoefficients loadPlate externalWav '
     'isSingle accentFrames linkedFinish stopTime beatSec blendBounds handPositions '
     'rollSpeedTarget forceAt blendAtTime auditionRenderer strikeTrace spectrogram '
-    'fftMarkers spreadBands midiPerformance bandSpectralSpread'
+    'fftMarkers spreadBands midiPerformance bandSpectralSpread inspectRender'
 ).split()
 if engine_version not in engine_sources:
     parser.error('default DSP version is not registered')

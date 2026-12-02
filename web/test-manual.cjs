@@ -418,6 +418,18 @@ async function presetLoad(preset){const e=el('preset-file');await e.emit('change
  await presetLoad(presetData);
  a.equal(presetData.format,'OfficeAHO.KinokoStudio');
  a.equal(presetData.version,7);
+ // #160: presets record the DSP engine; older files without it are engine 1.0.
+ a.equal(presetData.engine,'1.0','saved presets name their DSP engine');
+ const {engine:_omitted,...noEngine}=presetData;
+ await presetLoad({...noEngine,params:{...noEngine.params,bpm:150}});
+ a.equal(el('presetStatus').textContent,'設定を読み込みました。','a file without engine loads as 1.0');
+ a.equal(Number(el('control-bpm').value),150);
+ await presetLoad({...presetData,engine:'9.9',params:{...presetData.params,bpm:90}});
+ a.match(el('presetStatus').textContent,/DSP エンジン 9\.9 で作られています。.*（1\.0）では鳴らせないため、読み込みを止めました/);
+ a.equal(Number(el('control-bpm').value),150,'an unknown engine changes nothing');
+ for(const bad of [1,'1','1.0.0','v1.0',null,'01.0','toString','__proto__'])
+   {await presetLoad({...presetData,engine:bad});a.match(el('presetStatus').textContent,/読み込めません/,'engine '+String(bad));}
+ await presetLoad(presetData);
  for(const [suffix,format,version,press] of [
    ['A','OfficeAHO.SuspendedCymbalStudio',6,0],['B','OfficeAHO.KinokoStudio',7,65]
  ]){

@@ -345,17 +345,18 @@ def assemble(site, beta_html, stable, stable_zip, archives, help_src, *, verify=
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     (site / ".nojekyll").write_bytes(b"")
-    beta = beta_html.read_bytes()
-    if b'<meta name="robots" content="noindex">' not in beta or b'class="channel-banner"' not in beta:
-        raise SiteError(f"{beta_html}: not a beta-channel build (web/build.py --channel beta)")
-    beta_notices = read_notices(lambda name: (beta_html.parent / name).read_bytes(), beta_html.parent)
     card = ROOT / "pages" / SHARE_CARD
     if card.exists():
         shutil.copyfile(card, site / SHARE_CARD)
     if (ROOT / "pages" / ICON).exists():
         shutil.copyfile(ROOT / "pages" / ICON, site / ICON)
-    write_distribution(site / "beta", beta, beta_notices, beta=True, url=PAGES_URL + "beta/", root="../")
-    help_pages(help_src, site / "beta" / "help", beta=True, url=PAGES_URL + "beta/help/", root="../")
+    if beta_html:   # None: the release only, for publishing a stable version (#136)
+        beta = beta_html.read_bytes()
+        if b'<meta name="robots" content="noindex">' not in beta or b'class="channel-banner"' not in beta:
+            raise SiteError(f"{beta_html}: not a beta-channel build (web/build.py --channel beta)")
+        beta_notices = read_notices(lambda name: (beta_html.parent / name).read_bytes(), beta_html.parent)
+        write_distribution(site / "beta", beta, beta_notices, beta=True, url=PAGES_URL + "beta/", root="../")
+        help_pages(help_src, site / "beta" / "help", beta=True, url=PAGES_URL + "beta/help/", root="../")
     if stable:
         page, notices = release_html(stable_zip, stable, verify)
         if b'content="noindex"' in page:
@@ -391,11 +392,17 @@ def main():
     p.add_argument("--site", type=Path, help="output directory (replaced)")
     p.add_argument("--beta-html", type=Path, help="HTML built from main with --channel beta, alongside its release notices")
     p.add_argument("--releases", type=Path, help="directory with <tag>/Kinoko-Studio.zip for the stable and archived tags")
+    p.add_argument("--stable", metavar="TAG",
+                   help="use this Release tag as the stable release instead of pages/stable.txt (publishing, #136)")
+    p.add_argument("--release-only", action="store_true",
+                   help="assemble the release and the archives without /beta/; needs --stable")
     p.add_argument("--require-stable", action="store_true", help="fail when pages/stable.txt is `none` (deployment)")
     p.add_argument("--no-verify", action="store_true", help="skip the VCSL bundle check (tests only)")
     a = p.parse_args()
     try:
-        stable = read_stable(ROOT / "pages/stable.txt")
+        if a.stable is not None and not TAG.fullmatch(a.stable):
+            raise SiteError(f"--stable {a.stable}: expected a tag like v0.2.60")
+        stable = a.stable or read_stable(ROOT / "pages/stable.txt")
         if a.stable_status:
             print(stable or "none")
             return
@@ -408,7 +415,9 @@ def main():
             for tag in sorted({*([stable] if stable else []), *(t for _, t in read_archive(ROOT / "pages/archive.txt"))}):
                 print(tag)
             return
-        if not a.site or not a.beta_html:
+        if a.release_only and (not a.stable or a.beta_html):
+            raise SiteError("--release-only needs --stable and no --beta-html")
+        if not a.site or not (a.beta_html or a.release_only):
             raise SiteError("--site and --beta-html are required")
         if a.require_stable and not stable:
             raise SiteError("pages/stable.txt is `none`: nothing to deploy before launch")

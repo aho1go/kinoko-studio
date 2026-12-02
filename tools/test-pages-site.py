@@ -3,6 +3,8 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -191,6 +193,30 @@ class Assemble(unittest.TestCase):
             for name in site.NOTICE_FILES:
                 self.assertIn(f'href="{name}"', credits)
                 self.assertEqual((self.root / "site" / prefix / name).read_text(encoding="utf-8"), f"{version}/{name}")
+
+    def test_release_only_for_publishing(self):
+        z = release_zip(self.root / "rel/v0.2.60/Kinoko-Studio.zip")
+        old = release_zip(self.root / "rel/v0.1.51/Kinoko-Studio.zip", "0.1.51", b"<!doctype html>old")
+        files = site.assemble(self.root / "site", None, "v0.2.60", z, [("0.1", "v0.1.51", old)], self.help, verify=False)
+        self.assertFalse([f for f in files if f.startswith("beta/")], "no /beta/ in a release-only site")
+        for f in ("index.html", "Kinoko-Studio.html", "credits.html", "v/0.1/index.html", "v/0.2/index.html", ".nojekyll"):
+            self.assertIn(f, files)
+        self.assertEqual((self.root / "site/index.html").read_bytes(), STABLE)
+
+    def test_stable_override_on_the_command_line(self):
+        tool = [sys.executable, str(Path(__file__).with_name("pages-site.py"))]
+        run = lambda *args: subprocess.run([*tool, *args], capture_output=True, text=True)
+        listed = run("--stable", "v9.8.7", "--list-tags")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn("v9.8.7", listed.stdout.split(), "the chosen release replaces pages/stable.txt")
+        self.assertEqual(run("--stable", "v9.8.7", "--stable-status").stdout.strip(), "v9.8.7")
+        for args, message in ((("--stable", "9.8.7", "--list-tags"), "expected a tag like"),
+                              (("--release-only", "--site", str(self.root / "s")), "--release-only needs --stable"),
+                              (("--stable", "v9.8.7", "--release-only", "--site", str(self.root / "s"),
+                                "--beta-html", str(self.beta)), "--release-only needs --stable and no --beta-html")):
+            r = run(*args)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn(message, r.stderr)
 
     def test_missing_notices_fail_closed(self):
         missing = "ASSET-LICENSES.md"

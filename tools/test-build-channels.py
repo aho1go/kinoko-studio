@@ -38,8 +38,23 @@ class Channels(unittest.TestCase):
             subprocess.run([sys.executable, str(ROOT / "tools/fixture.py")], check=True, capture_output=True)
 
     def links(self, page):
-        return re.findall(r'<a class="help-link" href="([^"]+)" target="_blank" rel="noopener">ヘルプ'
-                          r'<span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開きます）</span></a>', page)
+        """Help links: the icon link in the header (#133) and the text link in the footer (#111)."""
+        header = re.findall(r'<a class="help-link" href="([^"]+)" target="_blank" rel="noopener"><svg [^>]*aria-hidden="true">.*?</svg>'
+                            r'<span>ヘルプ</span><span class="sr-only">（新しいタブで開きます）</span></a>', page)
+        footer = re.findall(r'<a class="help-link" href="([^"]+)" target="_blank" rel="noopener">ヘルプ'
+                            r'<span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開きます）</span></a>', page)
+        return header + footer
+
+    def test_project_links(self):
+        r, page = build("--version", "0.2.60", "--help-link")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        nav = re.search(r'<nav class="project-links" aria-label="関連リンク">.*?</nav>', page).group(0)
+        for url, name in (("https://x.com/aho1go", "X（@aho1go）"), ("https://github.com/aho1go/kinoko-studio", "GitHub のリポジトリ")):
+            self.assertIn(f'href="{url}" target="_blank" rel="noopener"', nav)
+            self.assertIn(f'<span class="sr-only">{name}</span>', nav, "icon links have a spoken name")
+        self.assertNotIn("<img", nav, "inline icons only, nothing fetched")
+        r, page = build("--channel", "beta")
+        self.assertNotIn("project-links", page.split("</style>")[-1], "no links unless asked for")
 
     def test_default_has_neither(self):
         r, page = build()

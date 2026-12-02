@@ -99,7 +99,7 @@ function bellColor(p,pos){
   const c=(p.cupSize??0)/50,k=.24+.76*(1-Math.abs(pos));
   return [1-.24*c*k,1+.18*c*k,1+.23*c*k,1-.17*c*k];
 }
-function roll(bank,p,eventsOnly=false,progress){
+function roll(bank,p,eventsOnly=false,progress,look=null){
   const f=RATE, dt=1/f, dur0=stopTime(p), n=eventsOnly?Math.round(dur0*f):renderFrames(p), output=Array.from({length:2},()=>new Float32Array(n));
   const tone=p.tone/100,variation=p.variation/100,width=p.width/100,
     coupling=p.coupling/100,memory=p.memory/100,contact=p.contact/100,rock=p.rocking/100,body=p.body/100,swell=p.swell/100;
@@ -252,6 +252,8 @@ function roll(bank,p,eventsOnly=false,progress){
       }
       const wave=.45*swell*limit(5.8*motion[0].x+5.1*motion[1].x,-1,1)*(.22+.78*sc(.14,1.1,impact));
       motionStep=(wave-motionGain)/96;
+      // #166: observation only. Time, bloom, Roll Shimmer, upper band gains and plate motion, every 10 ms.
+      if(look&&(i+1)%480===0)look.roll.push((i+1)*dt,bloom,coupling*bloom*bloom,bandGain[2],bandGain[3],motionGain);
     }
   }
   return {output,taps,finishBody};
@@ -289,9 +291,9 @@ function singleStrike(bank,p){
   }
   return {dry:out,taps:[{t:i0/RATE,p:p0,v:strength,effective:strength,hand:null}],stop:START};
 }
-function dryStage(bank,p,progress){
+function dryStage(bank,p,progress,look=null){
   if(isSingle(p)){progress?.(0);return singleStrike(bank,p);}
-  const r=roll(bank,p,false,progress);
+  const r=roll(bank,p,false,progress,look);
   return {dry:r.output,taps:r.taps,stop:stopTime(p),finishBody:r.finishBody};
 }
 // Accent timing is expressed in frames so coincident end and in-roll accents are one hit.
@@ -349,11 +351,12 @@ function withOutputProtection(r){
   return {...r,outputProtection:{resonance:r.resonanceProtection,
     accent:r.accentProtection??null,peak}};
 }
-function resonanceStage(bank,stage,p,clip,frames=accentFrames(p),capture=false,progress){
+function resonanceStage(bank,stage,p,clip,frames=accentFrames(p),capture=false,progress,look=null){
   const {dry,taps,stop}=stage;
-  const analysis={highAt:null,capture};
+  const analysis={highAt:null,capture,control:look?look.control:null};
   const wet=synthesize(addAccentExcitation(dry,p,clip,frames),p.drift/100,p.deep/100,p.amount/100,p.high,null,p.decay,p.size,stop,bank.profile,p.amount>0?analysis:null,!!p.linkedPitch,p.cupSize??0,progress);
   const mixed=mixAudio(dry,wet,1.96696);
+  if(look)look.layers={roll:dry,resonance:wet,gain:1.96696};
   diffuseRollTail(dry,mixed,p,stop);
   if(p.decay<1){
     for(let i=Math.round(stop*RATE);i<mixed[0].length;i++){
@@ -517,6 +520,28 @@ function auditionRenderer(capture=false){
     progress?.('finish',0);
     return withOutputProtection(endDamping(finalStrike(wet,p,clip,frames),p));
   };
+}
+// #166: re-run the same render from scratch, only to look inside it. The inputs and the code
+// path are those of auditionRenderer (no cache), so `audio` equals the generated audio exactly.
+// The recorded signals and layers are copies or observations; none of them changes the sound.
+function inspectRender(bank,p,clip,progress){
+  const look={roll:[],control:[],layers:null};
+  const frames=accentFrames(p);
+  const stage=dryStage(bank,p,progress?v=>progress('roll',v):undefined,look);
+  const wet=resonanceStage(bank,stage,p,clip,frames,true,progress?v=>progress('resonance',v):undefined,look);
+  const struck=finalStrike(wet,p,clip,frames);
+  const r=withOutputProtection(endDamping(struck,p));
+  const scale=(x,g)=>x.map(ch=>Float32Array.from(ch,v=>g*v));
+  const layers={
+    roll:look.layers?scale(look.layers.roll,look.layers.gain):stage.dry.map(ch=>ch.slice()),
+    resonance:look.layers?scale(look.layers.resonance,look.layers.gain):null,
+    // What the strong-strike stage added, before damping; null without an accent.
+    accent:struck.audio===wet.audio?null:struck.audio.map((ch,c)=>Float32Array.from(ch,(v,i)=>v-(wet.audio[c][i]??0)))
+  };
+  return {audio:r.audio,stop:r.stop,outputProtection:r.outputProtection,modalTrace:r.modalTrace,
+    control:{fields:['time','input','stored','releaseContrast','resonanceGain','highBoost'],data:Float32Array.from(look.control)},
+    rollTrace:{fields:['time','bloom','shimmer','bandGain2','bandGain3','plateMotion'],data:Float32Array.from(look.roll)},
+    layers};
 }
 // The natural release (#9) extends the diffuse component of the actual roll,
 // not the strong-strike WAV or the modal oscillators. No new noise generator.

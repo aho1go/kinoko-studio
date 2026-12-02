@@ -527,7 +527,6 @@ function setupSpectrum($,setSource,defaultEngine){
    $('modeChoice').hidden=$('modeControls').hidden=!modeView();
    $('fftControls').hidden=!layerFft.checked;
    $('rmsControls').hidden=!layerRms.checked;
-   $('fftDetails').hidden=!layerFft.checked;
    chart.setAttribute('data-strikes',String(layerStrikes.checked));
    $('strikeLegend').hidden=strikeArea.hidden=!layerStrikes.checked;
    chart.setAttribute('data-wave',String(layerWave.checked));

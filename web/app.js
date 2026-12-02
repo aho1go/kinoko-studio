@@ -665,8 +665,17 @@ function convertOldTiming(p){
    strengthStart:defaults.strengthStart,strengthEnd:defaults.strengthEnd,
    strengthAt:Math.min(end,defaults.strengthAt),damp:0,accentOn:0});
 }
+// #160: the DSP engine a preset was made with. Files from before the field are engine 1.0,
+// as every public release is. A version this build cannot play is refused, never played as another.
+function presetEngine(data){
+ const v=data.engine===undefined?'1.0':data.engine;
+ if(typeof v!=='string'||!/^(?:0|[1-9][0-9]{0,3})[.](?:0|[1-9][0-9]{0,3})$/.test(v))throw Error('対応するStudioプリセットではありません。');
+ if(!Object.hasOwn(kinokoEngines,v))throw Error('このプリセットは DSP エンジン '+v+' で作られています。このアプリが対応するエンジン（'+Object.keys(kinokoEngines).join('、')+'）では鳴らせないため、読み込みを止めました。');
+ return v;
+}
 function restorePreset(data){
  if(!data||!supportedPresetFormats.has(data.format)||![1,2,3,4,5,6,7].includes(data.version)||!data.params)throw Error('対応するStudioプリセットではありません。');
+ presetEngine(data);
  const params={...data.params};
  if(data.version<7)params.sampleTail=0;
  if(data.version<6)params.accentTail=defaults.accentTail;
@@ -970,7 +979,7 @@ function sourceInfo(){
 for(const node of sourceNodes)$(node).addEventListener('change',()=>{pendingFile[node]=null;sourceInfo();announce();presetStatus('素材の選択を更新しました。');});
 $('preset-save').onclick=()=>{
  const message=filterError(read());if(message){presetStatus(message);return;}
- const data={format:presetFormat,version:7,params:read(),rollSource:fileRef('source'),sfzSource:fileRef('sfz-source')};
+ const data={format:presetFormat,version:7,engine:engine.version,params:read(),rollSource:fileRef('source'),sfzSource:fileRef('sfz-source')};
  saveUrl(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Kinoko-Studio-Preset.json');
  presetStatus('設定を保存しました。');
 };

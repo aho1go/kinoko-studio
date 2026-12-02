@@ -31,7 +31,7 @@ assert.equal(current,engine,'the default is the shipped engine, not the test dum
 assert.equal(dummy.version,'0.9');
 assert.equal(vm.runInContext('typeof synthesize',ctx),'undefined');
 assert(Object.isFrozen(engine));
-const boundary='RATE START defaults limit filterCoefficients loadPlate externalWav isSingle accentFrames linkedFinish stopTime beatSec blendBounds handPositions rollSpeedTarget forceAt blendAtTime auditionRenderer strikeTrace spectrogram fftMarkers spreadBands midiPerformance bandSpectralSpread version'.split(' ').sort();
+const boundary='RATE START defaults limit filterCoefficients loadPlate externalWav isSingle accentFrames linkedFinish stopTime beatSec blendBounds handPositions rollSpeedTarget forceAt blendAtTime auditionRenderer strikeTrace spectrogram fftMarkers spreadBands midiPerformance bandSpectralSpread inspectRender version'.split(' ').sort();
 assert(Object.isFrozen(util));
 for(const version of [engine,dummy])assert.deepEqual(Object.keys(version).sort(),boundary);
 assert.deepEqual(Object.keys(util).sort(),['clamp','colorSpec','pack','wavLabels','wavSample']);

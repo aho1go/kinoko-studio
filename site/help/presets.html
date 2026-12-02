@@ -45,6 +45,7 @@ img{max-width:100%;height:auto}
 <p><strong>Factory Preset</strong> で <strong>VCSL-Cym1（標準）</strong> か <strong>VCSL-Cym2（強打が明るめ）</strong> を選ぶと、内蔵の素材と既定の設定をまとめて適用します。今の設定は上書きされるので、必要なら先に保存してください。</p>
 <h2 id="save">保存する</h2>
 <p><strong>JSONを保存</strong> で、今の枠（A または B）の設定を JSON ファイルに保存します。保存されるのは、すべての項目の値と、使っている素材の参照（内蔵の素材か、読み込んだファイルの名前と識別用の値）です。</p>
+<p>JSON には、その設定を鳴らした DSP エンジンの版（<code>engine</code>。今は 1.0）も入ります（<a href="engine.html">DSP エンジンの版</a>）。</p>
 <p><strong>読み込んだ音声ファイルの中身は、JSON に入りません。</strong> 別のパソコンで開くときは、同じ音声ファイルも一緒に用意してください。</p>
 <h2 id="load">読み込む</h2>
 <p><strong>JSONを読み込む</strong> で、保存した JSON を開きます。</p>
@@ -52,5 +53,5 @@ img{max-width:100%;height:auto}
 <h2 id="reset">初期値に戻す</h2>
 <p><strong>初期値に戻す</strong> で、すべての項目を工場既定値に戻し、素材を内蔵の標準（VCSL-Cym1）に戻します。</p>
 <h2 id="old">古い JSON について</h2>
-<ul><li>以前の名前（Suspended Cymbal Studio）で保存した JSON も、そのまま読み込めます。</li><li>古い形式で、まだなかった項目は、既定値か、以前と同じ動きになる値で補います。</li><li>ごく古い版の「内蔵」の素材を指定した JSON では、今の内蔵の素材（VCSL）が選ばれます。当時と同じ音色にはなりません。</li><li>音を作る仕組み（<a href="engine.html">DSP エンジン</a>）が新しくなると、同じ JSON でも音が変わることがあります。</li></ul>
+<ul><li>以前の名前（Suspended Cymbal Studio）で保存した JSON も、そのまま読み込めます。</li><li>DSP エンジンの版（<code>engine</code>）が入っていない JSON は、エンジン 1.0 で作られたものとして読み込みます。</li><li>このアプリが対応していないエンジンの版で作られた JSON は、別の音で鳴らさないように、読み込みを止めます。</li><li>古い形式で、まだなかった項目は、既定値か、以前と同じ動きになる値で補います。</li><li>ごく古い版の「内蔵」の素材を指定した JSON では、今の内蔵の素材（VCSL）が選ばれます。当時と同じ音色にはなりません。</li><li>音を作る仕組み（<a href="engine.html">DSP エンジン</a>）が新しくなると、同じ JSON でも音が変わることがあります。</li></ul>
 </main>
