@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -193,6 +194,38 @@ class Assemble(unittest.TestCase):
             for name in site.NOTICE_FILES:
                 self.assertIn(f'href="{name}"', credits)
                 self.assertEqual((self.root / "site" / prefix / name).read_text(encoding="utf-8"), f"{version}/{name}")
+
+    def test_help_of_the_current_release_leads_back_to_the_top(self):
+        z = release_zip(self.root / "rel/v0.2.60/Kinoko-Studio.zip")
+        old = release_zip(self.root / "rel/v0.1.51/Kinoko-Studio.zip", "0.1.51", b"<!doctype html>old")
+        (self.help / "basics.md").write_text("# 基本 {#top}\n", encoding="utf-8")
+        real, site.git_help = site.git_help, lambda tag, out: self.help   # the help of every tag: this folder
+        try:
+            self.run_site("v0.2.60", z, [("0.1", "v0.1.51", old)])
+        finally:
+            site.git_help = real
+        def back(page):
+            text = (self.root / "site" / page).read_text(encoding="utf-8")
+            link = re.search(r'<a href="([^"]*)">Kinoko Studio を開く</a>', text)[1]
+            logo = re.search(r'<a class="help-head" href="([^"]*)">', text)[1]
+            self.assertEqual(logo, link, f"{page}: the logo and the text link lead to the same place")
+            return link
+        for name in ("index.html", "basics.html"):
+            # The top page links to /v/0.2/help/ (the release HTML names its own minor); from
+            # there the way back is the top page, by the text link and by the logo.
+            self.assertEqual(back(f"v/0.2/help/{name}"), "../../../", name)
+            self.assertEqual(back(f"v/0.1/help/{name}"), "../", "an archived minor leads back to its own app")
+            self.assertEqual(back(f"help/{name}"), "../", "/help/ is already next to the top page")
+            self.assertEqual(back(f"beta/help/{name}"), "../", "the beta help leads back to the beta")
+        top = (self.root / "site").resolve()
+        self.assertEqual((self.root / "site/v/0.2/help" / back("v/0.2/help/index.html")).resolve(), top)
+        self.assertEqual((self.root / "site/v/0.1/help" / back("v/0.1/help/index.html")).resolve(), top / "v/0.1")
+        # Only the way back changes: the other links of that help page stay inside its own minor.
+        page = (self.root / "site/v/0.2/help/index.html").read_text(encoding="utf-8")
+        self.assertIn('href="../credits.html"', page)
+        self.assertIn(f'<meta property="og:url" content="{site.PAGES_URL}v/0.2/help/">', page)
+        self.assertEqual((self.root / "site/index.html").read_bytes(), (self.root / "site/v/0.2/index.html").read_bytes(),
+                         "the app pages are untouched")
 
     def test_release_only_for_publishing(self):
         z = release_zip(self.root / "rel/v0.2.60/Kinoko-Studio.zip")

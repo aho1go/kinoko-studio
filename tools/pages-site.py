@@ -280,8 +280,9 @@ def write_distribution(dest, page, notices, *, beta, url=None, root=None):
     (dest / "credits.html").write_text(credits, encoding="utf-8")
 
 
-def help_pages(source, dest, *, beta, url=None, root=None):
-    """docs/help/*.md -> dest/*.html; returns the written names. index.md is required."""
+def help_pages(source, dest, *, beta, url=None, root=None, app="../"):
+    """docs/help/*.md -> dest/*.html; returns the written names. index.md is required.
+    `app` is where "Kinoko Studio を開く" leads: the app one level up, unless told otherwise."""
     files = sorted(source.glob("*.md")) if source.is_dir() else []
     if not files:
         return []
@@ -306,7 +307,7 @@ def help_pages(source, dest, *, beta, url=None, root=None):
         page = PAGE.format(title=html.escape(full), suffix="（ベータ版）" if beta else "", body=body,
                            robots=('\n<meta name="robots" content="noindex">' if beta else "")
                            + share_tags(full, description, page_url, beta=beta),
-                           app="../", beta_note="　・　ベータ版のヘルプです" if beta else "",
+                           app=app, beta_note="　・　ベータ版のヘルプです" if beta else "",
                            credits_link='　・　<a href="../credits.html">ライセンスとクレジット</a>',
                            icon=icon_tag(None if root is None else "../" + root),
                            section="ヘルプ（ベータ版）" if beta else "ヘルプ")
@@ -378,7 +379,13 @@ def assemble(site, beta_html, stable, stable_zip, archives, help_src, *, verify=
         write_distribution(dest, page, notices, beta=False, url=f"{PAGES_URL}v/{minor}/", root="../../")
         src = git_help(tag, work / f"help-{minor}")
         if src:
-            help_pages(src, dest / "help", beta=False, url=f"{PAGES_URL}v/{minor}/help/", root="../../")
+            # The release HTML links to the help of its own minor by absolute address, so the
+            # link keeps working in a downloaded copy and after the minor is archived. The top
+            # page is that same HTML, so its Help link opens /v/<minor>/help/ too. While the
+            # minor is the current release, that help leads back to the top page, where the
+            # reader came from, not to /v/<minor>/. An archived minor leads back to its own app.
+            help_pages(src, dest / "help", beta=False, url=f"{PAGES_URL}v/{minor}/help/", root="../../",
+                       app="../../../" if stable and tag == stable else "../")
     shutil.rmtree(work, ignore_errors=True)
     return check_allowlist(site)
 
