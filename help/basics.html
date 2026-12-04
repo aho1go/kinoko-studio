@@ -51,6 +51,9 @@ img{max-width:100%;height:auto}
 <h2 id="seek">再生位置の移動</h2>
 <p>全体図や<a href="analysis.html">解析グラフ</a>で聴きたい位置をクリックして、<strong>▶ 再生</strong> を押します。再生中にクリックすると、その位置から続けて聴けます。全体図には Tab で移動でき、矢印キーでも位置を選べます。</p>
 <ul><li><strong>一時停止</strong> はその場で止まります。もう一度再生すると続きから聴けます。</li><li><strong>■ 停止</strong> は最後に選んだ位置に戻ります。次に再生すると、同じ箇所を聴き直せます。位置を選んでいなければ先頭に戻ります。</li><li><strong>先頭へ</strong> は波形の長さや拡大率にかかわらず0秒へ移動します。再生中なら先頭から再生を続けます。</li></ul>
+<h2 id="range-loop">選んだ範囲を繰り返し聴く</h2>
+<p>全体図または解析グラフの波形上を横にドラッグすると、選択範囲に色が付き、<strong>範囲ループ</strong> がオンになります。右から左へも選べます。停止中は <strong>▶ 再生</strong> を押すと選択範囲だけを繰り返し、再生中に選ぶとすぐにその範囲へ切り替わります。全体図に Tab で移動し、Shift＋左右矢印で0.1秒ずつ範囲を選ぶこともできます。</p>
+<p><strong>一時停止</strong> は範囲内の現在位置を保ち、<strong>■ 停止</strong> は範囲の先頭へ戻ります。<strong>範囲ループ</strong> をオフにすると現在位置から通常の試聴に戻ります。<strong>先頭へ</strong> や範囲外のクリックでもループを抜けられます。選択は試聴用で、書き出すWAVには波形全体が含まれます。</p>
 <h2 id="keys">キーボード操作</h2>
 <table><thead><tr><th>操作</th><th>内容</th></tr></thead><tbody><tr><td>Space</td><td>再生／一時停止</td></tr><tr><td>Home</td><td>波形の先頭へ移動</td></tr><tr><td>⌘＋Enter（Mac）／Ctrl＋Enter</td><td>波形を生成</td></tr><tr><td>Tab、矢印キー</td><td>項目を選んで値を変える</td></tr><tr><td>ダイヤルの上下ドラッグ</td><td>値を変える（Shift で細かく）</td></tr></tbody></table>
 <h2 id="changed">既定値に戻す・変えた項目を見つける</h2>
