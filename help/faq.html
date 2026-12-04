@@ -50,7 +50,7 @@ img{max-width:100%;height:auto}
 <h2 id="import">音声ファイルが読み込めない</h2>
 <ul><li>WAV か AIFF だけを読み込めます。MP3、AAC（M4A）、Ogg、FLAC は、WAV か AIFF に書き出し直してください（<a href="sources.html#formats">素材</a>）。</li><li>1つのファイルは最大 48 MB です。短すぎる音や、音が小さすぎる音は読み込めません。</li><li>読み込めなかった理由は、「素材・シンバル」の欄の下に表示されます。</li></ul>
 <h2 id="preset-source">プリセットを開いたら素材の選び直しを求められた</h2>
-<p>読み込んだ音声ファイルの中身は JSON に入りません。同じファイルをもう一度読み込んでください（<a href="presets.html#load">プリセット</a>）。</p>
+<p>音色ファイル（v8）で「音源を同梱する」をオフにした場合は、JSON と元の WAV／AIFF を一緒に選択してください。旧形式の設定プリセットでは、JSON を開いたあとに「単発の音声を追加」で元の素材を選びます。<a href="presets.html#load">音色の読み込み</a></p>
 <h2 id="clip">書き出した WAV がひずむ</h2>
 <p>「出力保護が作動」と出ているときは、<strong>出力レベル</strong> や、強打の音量（<strong>指定拍の強打の音量</strong>・<strong>最後の強打の音量</strong>）を下げてください（<a href="export.html#protection">書き出し</a>）。</p>
 <h2 id="reset">設定を最初に戻したい</h2>
