@@ -6,8 +6,9 @@
 <p align="center"><a href="README.md">日本語</a> · <strong>English</strong></p>
 
 <p align="center">
-  <a href="https://aho1go.github.io/kinoko-studio/"><strong>Open in your browser</strong></a>
-  · <a href="https://github.com/aho1go/kinoko-studio/releases/latest/download/Kinoko-Studio.zip">Download the offline version (ZIP)</a>
+  <a href="https://aho1go.github.io/kinoko-studio/">Teaser</a>
+  · <a href="https://aho1go.github.io/kinoko-studio/beta/"><strong>Try the beta in your browser</strong></a>
+  · <a href="https://github.com/aho1go/kinoko-studio/releases/download/v0.2.79/Kinoko-Studio.zip">Offline alpha (ZIP)</a>
   · <a href="#how-to-use">How to use</a>
   · <a href="#development">Development</a>
 </p>
@@ -23,9 +24,9 @@ Kinoko Studio is an offline instrument for designing suspended cymbal rolls, fro
 
 ## How to use
 
-**0.2 is the first public version.** It uses the built-in VCSL-Cym1 and VCSL-Cym2 recordings, with a resonance mode table rebuilt from the same recordings. For the controls, sources, analysis and export, see the [help pages](https://aho1go.github.io/kinoko-studio/help/) (in Japanese).
+**The first stable release is in preparation.** The home page currently shows a teaser, and the beta is available to try. The app uses the built-in VCSL-Cym1 and VCSL-Cym2 recordings, with a resonance mode table rebuilt from the same recordings. For the controls, sources, analysis and export, see the [help pages](https://aho1go.github.io/kinoko-studio/beta/help/) (in Japanese).
 
-1. Open the [public version](https://aho1go.github.io/kinoko-studio/) in a browser. Save the [standalone HTML](https://aho1go.github.io/kinoko-studio/Kinoko-Studio.html) of the same version to use it offline.
+1. Open the [beta](https://aho1go.github.io/kinoko-studio/beta/) to try the app in your browser. For offline testing, download the [older alpha ZIP (v0.2.79)](https://github.com/aho1go/kinoko-studio/releases/download/v0.2.79/Kinoko-Studio.zip), extract it, and open `Kinoko-Studio.html`. The ZIP is not the browser beta.
 2. Set the tempo, the roll length, the mallet and the strike positions, then **generate the waveform (波形を生成) → play (再生)**. After you change a setting, generate again to hear it. A/B lets you compare two settings.
 3. Save WAV or MIDI from **Export (書き出し)** at the bottom of the page. WAV can be 16-bit PCM, 24-bit PCM or 32-bit float. The monitor volume does not affect the exported level.
 
@@ -77,4 +78,4 @@ To the extent this project can grant it, you may use the exported WAV and MIDI i
 
 ## Contents of the distribution (SBOM)
 
-Get the ZIP from the [latest Release](https://github.com/aho1go/kinoko-studio/releases/latest). The end of `README.md` in the ZIP lists the code, images and sound banks of that version with their hashes. For machine checks, use the included `bom.json`.
+Get the offline test ZIP from the [v0.2.79 alpha release](https://github.com/aho1go/kinoko-studio/releases/tag/v0.2.79). The end of `README.md` in the ZIP lists the code, images and sound banks of that version with their hashes. For machine checks, use the included `bom.json`.

@@ -6,8 +6,9 @@
 <p align="center"><strong>日本語</strong> · <a href="README.en.md">English</a></p>
 
 <p align="center">
-  <a href="https://aho1go.github.io/kinoko-studio/"><strong>ブラウザで開く</strong></a>
-  · <a href="https://github.com/aho1go/kinoko-studio/releases/latest/download/Kinoko-Studio.zip">オフライン版をダウンロード（ZIP）</a>
+  <a href="https://aho1go.github.io/kinoko-studio/">ティーザー</a>
+  · <a href="https://aho1go.github.io/kinoko-studio/beta/"><strong>ブラウザでベータ版を試す</strong></a>
+  · <a href="https://github.com/aho1go/kinoko-studio/releases/download/v0.2.79/Kinoko-Studio.zip">オフライン用α版（ZIP）</a>
   · <a href="#使い方">使い方</a>
   · <a href="#開発">開発</a>
 </p>
@@ -21,9 +22,9 @@
 
 ## 使い方
 
-**0.2 は最初の一般公開向けの版です。** 内蔵の VCSL-Cym1／Cym2 と、同じ録音から作り直した共鳴モード表を使います。操作・素材・解析・書き出しは[ヘルプ](https://aho1go.github.io/kinoko-studio/help/)を参照してください。
+**正式版は準備中です。** 現在、トップページはティーザーで、アプリはベータ版を試せます。内蔵の VCSL-Cym1／Cym2 と、同じ録音から作り直した共鳴モード表を使います。操作・素材・解析・書き出しは[ヘルプ](https://aho1go.github.io/kinoko-studio/beta/help/)を参照してください。
 
-1. [公開版](https://aho1go.github.io/kinoko-studio/)をブラウザで開きます。同じ版の[単体HTML](https://aho1go.github.io/kinoko-studio/Kinoko-Studio.html)を保存すれば、オフラインでも使えます。
+1. ブラウザで試すには[ベータ版](https://aho1go.github.io/kinoko-studio/beta/)を開いてください。オフラインで試すには[旧α版のZIP（v0.2.79）](https://github.com/aho1go/kinoko-studio/releases/download/v0.2.79/Kinoko-Studio.zip)を展開し、`Kinoko-Studio.html` を開いてください。ZIPはブラウザで試せるベータ版とは別の版です。
 2. テンポ、ロールの長さ、マレットと打点を決めて **波形を生成 → 再生**。設定を変えた音は、もう一度生成してから聴けます。A/B では違う設定を聴き比べられます。
 3. ページ最下部の **書き出し** から WAV または MIDI を保存します。WAV は 16-bit PCM / 24-bit PCM / 32-bit float。試聴音量は書き出す音量に影響しません。
 
@@ -75,4 +76,4 @@ Factory Preset の **VCSL-Cym1**（標準）と **VCSL-Cym2**（明るめ）は�
 
 ## 配布物の構成（SBOM）
 
-[最新版のRelease](https://github.com/aho1go/kinoko-studio/releases/latest)からZIPを取得できます。ZIP内の `README.md` の末尾に、その版に含まれるコード・画像・音源バンクとハッシュが表で載っています。機械で照合する場合は同梱の `bom.json` を使ってください。
+オフライン試用向けのZIPは [v0.2.79 α版のRelease](https://github.com/aho1go/kinoko-studio/releases/tag/v0.2.79) から取得できます。ZIP内の `README.md` の末尾に、その版に含まれるコード・画像・音源バンクとハッシュが表で載っています。機械で照合する場合は同梱の `bom.json` を使ってください。
